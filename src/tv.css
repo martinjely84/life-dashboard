@@ -2,8 +2,13 @@
    1920×1080 at ~3 m, dark, no scrolling. Sized in rem off the viewport
    (28 px at 1080p), so a 720p Fire TV gets the same layout, smaller.
    Ported from the box's /tv board. */
-html.tv-mode { font-size:min(1.4584vw, 2.5926vh); background:#070D1A; overflow:hidden; color-scheme:dark }
-html.tv-mode body { background:#070D1A; font-size:1rem; overflow:hidden; min-height:0; font-family:var(--fb); line-height:1.3 }
+html.tv-mode {
+  font-size:min(1.4584vw, 2.5926vh); background:#070D1A; overflow:hidden; color-scheme:dark;
+  --bg:#070D1A; --surf:#0F1A2E; --surf2:#16233D; --surf3:#1c2c4a;
+  --bdr:#26355A; --bdrh:#3a4d73; --txt:#D5DEEA; --mut:#9FB0C8; --dim:#7e90a8;
+  --acc:#93A8F4; --on-acc:#070D1A; --red:#F87171; --link:#93A8F4;
+}
+html.tv-mode body { background:#070D1A; color:var(--txt); font-size:1rem; overflow:hidden; min-height:0; font-family:var(--fb); line-height:1.3 }
 .tv {
   --tv-bg:#070D1A; --tv-surf:#0F1A2E; --tv-surf2:#16233D; --tv-bdr:#26355A;
   --tv-ink:#F8FAFC; --tv-txt:#D5DEEA; --tv-mut:#9FB0C8; --tv-hi:#93A8F4;

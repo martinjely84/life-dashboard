@@ -15,6 +15,8 @@ Each step leaves the live site working.
 | 6 | Box | Set up the sync (see [docs/BOX_SYNC.md](docs/BOX_SYNC.md)), run it once | No |
 | 7 | Supabase → SQL editor | Run `supabase/migrations/20261117_02_lock_down_anon.sql` | **Yes**: the old deploy stops working, which is the point |
 | 8 | Phone / laptop | Family board → TV screens → make a link for each TV | — |
+| 9 | Supabase → SQL editor | Run `supabase/migrations/20261201_03_finance.sql` | No |
+| 10 | Family Finance bot | Push a rolling digest (see [docs/BOX_SYNC.md](docs/BOX_SYNC.md)) | No |
 
 ---
 
@@ -159,8 +161,45 @@ It's read-only apart from a "last seen" timestamp.
 
 ## Fresh install (new Supabase project)
 
-`supabase/schema.sql`, then migration 01, then 02. `schema.sql` no longer
-creates any anon policies.
+`supabase/schema.sql`, then migration 01, then 02, then 03. `schema.sql` no longer
+creates any anon policies. Migration 03 can also run before 02.
+
+## 9. Migration 03: Finance tab (additive)
+
+Run this after migration 01 (it calls `is_family_member()`). It is safe
+whether or not migration 02 has already run. Paste all of
+`supabase/migrations/20261201_03_finance.sql` into **SQL Editor → New query → Run**.
+Safe to re-run.
+
+It adds four tables, all **select-only** for signed-in allowlisted members,
+with **no anon policy** and an explicit `revoke` from `anon`:
+
+- **`finance_snapshots`**: the current calendar month and the rolling 30-day
+  window (income, spend, optional savings snapshot, a one-line headline).
+- **`finance_periods`**: the monthly income-vs-spend trend (`id` is `YYYY-MM`).
+- **`finance_items`**: upcoming bills and watch items.
+- **`finance_notes`**: short highlights. Pinned notes sit at the top of the tab.
+
+Nothing in the app writes these tables. The Family Finance bot pushes a
+whole digest with the **service-role** key, using
+`scripts/sync-finance/push.mjs`. Steps are in
+[docs/BOX_SYNC.md](docs/BOX_SYNC.md) under "Family Finance bot".
+
+The tables hold summaries only. Do not put account numbers, salaries or
+mortgage details in them. The push script refuses text that looks like a
+card or account number, and refuses keys such as `account_number` or `iban`.
+
+Until the first push, the Finance tab on a signed-in app says nothing has
+been pushed yet. With no Supabase configured, the tab shows labelled
+sample figures so the layout can be reviewed. Those figures are fake.
+
+## 10. Check
+
+- **Finance** in the top nav, and **Family board → Finance**, show the same
+  rolling summary.
+- Phone and laptop use the light theme. `/tv` stays dark.
+- To-dos stay at the top of the dashboard and of the family board, with
+  quick-add and a one-tap tick.
 
 ## What did NOT change
 

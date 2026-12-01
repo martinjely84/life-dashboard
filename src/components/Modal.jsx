@@ -74,8 +74,8 @@ export function ConfirmModal({ title, body, detail, confirmLabel = 'Delete', onC
 }
 
 const SWATCHES = [
-  '#4ecdc4', '#c8a96e', '#7ec887', '#b088f9', '#f09ab5',
-  '#ff6b6b', '#6ba3ff', '#e8a87c', '#ffd166', '#9ee493',
+  '#1b3a57', '#1d4e89', '#0f6e68', '#1b7a4a', '#3d5c6e',
+  '#5c4d6e', '#6e5360', '#8a4a42', '#6a5a3e', '#8a5a00',
 ]
 
 // Create or edit a domain: name, emoji and accent colour.

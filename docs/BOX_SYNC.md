@@ -114,6 +114,72 @@ journalctl --user -u family-board-sync -n 20
 | `--only todos` / `--only calendar` | one half only |
 | `--check-db` | offline sanity check of the box database |
 
+## Family Finance bot
+
+`scripts/sync-finance/push.mjs` is separate from the box sync. The Family
+Finance bot calls it whenever it has a new rolling summary. The web app
+only reads the result (Finance tab, and Family board → Finance).
+
+- **Service-role key only.** Same env file as the box sync
+  (`~/.config/family-board/supabase.env`: `SUPABASE_URL` and
+  `SUPABASE_SERVICE_ROLE_KEY`). The script refuses the publishable key.
+- **No dollars in the log.** Output is row counts.
+- **Full picture each time.** Rows left out of the payload are archived,
+  not deleted. Sending the same file again changes nothing visible.
+- **Summaries only.** Do not send account numbers, card numbers, salaries
+  or mortgage details. The script rejects forbidden keys (`account_number`,
+  `iban`, `routing_number`, `salary`, `mortgage`, …) and any text with a
+  long digit run. Amounts are integer cents.
+
+Run migration `supabase/migrations/20261201_03_finance.sql` first
+([MIGRATION_NOTES.md](../MIGRATION_NOTES.md) step 9).
+
+### Payload
+
+One JSON object:
+
+| Field | Meaning |
+|---|---|
+| `source` | optional, default `family-finance` |
+| `snapshots` | at least one. `period_kind` is `month` or `rolling_30`. Use stable ids `month` and `rolling-30`. |
+| `periods` | monthly trend. `id` is `YYYY-MM`. |
+| `items` | bills and watch items. `kind` is `bill`, `upcoming` or `watch`. `status` is `upcoming`, `paid` or `watch`. |
+| `notes` | short highlights. `pinned: true` sorts first. |
+
+Amounts are cents (`840000` = 840.00 in the `currency`, default `USD`).
+Cashflow is not stored; the tab computes income minus spend. `savings_cents`
+is whatever snapshot the bot wants to show (it may be null).
+
+A synthetic example (not a real household) is printed by:
+
+```bash
+node scripts/sync-finance/push.mjs --print-sample
+```
+
+### Run it
+
+```bash
+cd ~/life-dashboard
+node scripts/sync-finance/push.mjs --print-sample > /tmp/sample-finance.json
+node scripts/sync-finance/push.mjs --dry-run --file /tmp/sample-finance.json
+node scripts/sync-finance/push.mjs --file /path/to/digest.json
+```
+
+Or pipe the JSON: `node scripts/sync-finance/push.mjs < digest.json`.
+
+The bot should send its own digest, not the sample. Open the Finance tab
+(or wait a moment — the tab listens for changes) to see the update.
+
+Suggested schedule: whenever the bot finishes a refresh, or hourly. The
+push is idempotent.
+
+| Flag | Meaning |
+|---|---|
+| `--file PATH` | JSON digest. If omitted, stdin is read when it is not a terminal. |
+| `--env PATH` | env file (default `~/.config/family-board/supabase.env`, or `$FAMILY_BOARD_ENV`) |
+| `--dry-run` | check the payload and the key, write nothing |
+| `--print-sample` | print a fake digest and exit. No key, no network. |
+
 ## Good to know
 
 - The box's ICS sync keeps running as before. This script only mirrors its

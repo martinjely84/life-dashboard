@@ -112,8 +112,7 @@ export default function Lists({ onOpen }) {
                   <td className="td-path">{r.folderPath || '—'}</td>
                   <td>
                     <button
-                      className="gck"
-                      style={r.done ? { background: '#7ec887', borderColor: '#7ec887', color: '#0d0f14' } : undefined}
+                      className={`gck${r.done ? ' on' : ''}`}
                       onClick={(e) => { e.stopPropagation(); toggleItem(r.id) }}
                       aria-label={r.done ? 'Mark not done' : 'Mark done'}
                     >

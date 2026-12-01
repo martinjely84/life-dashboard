@@ -4,6 +4,7 @@ import DomainView from './components/DomainView'
 import Lists from './components/Lists'
 import Today from './components/Today'
 import MealPlanner from './components/MealPlanner'
+import Finance from './components/Finance'
 import PersonPanel from './components/PersonPanel'
 import CeoBot from './components/CeoBot'
 import SignIn from './components/SignIn'
@@ -104,8 +105,13 @@ const MemberBoard = () => <FamilyBoard board={useMemberBoard()} />
 const DemoBoard = () => <FamilyBoard board={useDemoBoard()} />
 
 // Views with their own address, so a phone can bookmark /board.
-const PATHS = { board: '/board' }
-const viewFromPath = () => (window.location.pathname.replace(/\/+$/, '') === '/board' ? 'board' : 'dashboard')
+const PATHS = { board: '/board', finance: '/finance' }
+const viewFromPath = () => {
+  const path = window.location.pathname.replace(/\/+$/, '')
+  if (path === '/board') return 'board'
+  if (path === '/finance') return 'finance'
+  return 'dashboard'
+}
 
 export default function App() {
   // The TV page is its own thing: no app chrome, and it can run without a
@@ -154,6 +160,8 @@ function Main() {
       <nav className="nav">
         <button className={view.name === 'board' ? 'on' : ''}
           onClick={() => setView({ name: 'board' })}>Family board</button>
+        <button className={view.name === 'finance' ? 'on' : ''}
+          onClick={() => setView({ name: 'finance' })}>Finance</button>
         <button className={view.name === 'dashboard' ? 'on' : ''}
           onClick={() => setView({ name: 'dashboard' })}>Dashboard</button>
         <button className={view.name === 'today' ? 'on' : ''}
@@ -181,10 +189,13 @@ function Main() {
       {/* Static plan from src/lib/meals.js — doesn't need the database. */}
       {view.name === 'meals' && <MealPlanner />}
 
+      {/* Rolling summary pushed by the Family Finance bot. Demo figures when offline. */}
+      {view.name === 'finance' && <Finance />}
+
       {/* The family board shows its own loading and error states. */}
       {view.name === 'board' && (isCloud ? <MemberBoard /> : <DemoBoard />)}
 
-      {s.status === 'loading' && !['meals', 'board'].includes(view.name) && <div className="center">Loading…</div>}
+      {s.status === 'loading' && !['meals', 'board', 'finance'].includes(view.name) && <div className="center">Loading…</div>}
 
       {s.status === 'ready' && (
         <>
