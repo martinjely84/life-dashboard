@@ -6,11 +6,12 @@ import {
 } from '../../lib/board'
 import ReviewPanel from './ReviewPanel'
 import DeviceLinks from './DeviceLinks'
+import Finance from '../Finance'
 
 // The family board on a phone or laptop (/board): the same data as the TV,
-// laid out to scroll — today first, then to-dos you can tick off, the week,
-// goals and big actions. Two more tabs drive the weekly review shown on the
-// TV and manage the TVs' read-only links.
+// laid out to scroll. To-dos sit first (quick-add, one tap to tick), then
+// today, the week, goals and big actions. Further tabs: the rolling finance
+// summary, the weekly review shown on the TV, and the TVs' read-only links.
 
 const UNDO_MS = 8 * 1000
 
@@ -229,8 +230,8 @@ function Overview({ board }) {
       <ClashBanner clashes={clashes} members={members} />
       <div className="fb-grid">
         <div className="fb-col">
-          <TodayCard events={events} now={now} today={today} members={members} clashIds={clashIds} error={board.calendarError} />
           <TodoCard todos={data.todos || []} members={members} today={today} actions={board.actions} />
+          <TodayCard events={events} now={now} today={today} members={members} clashIds={clashIds} error={board.calendarError} />
         </div>
         <div className="fb-col">
           <ActionsCard data={data} today={today} />
@@ -244,6 +245,7 @@ function Overview({ board }) {
 
 const TABS = [
   { id: 'board', label: 'Board' },
+  { id: 'finance', label: 'Finance' },
   { id: 'review', label: 'Weekly review' },
   { id: 'screens', label: 'TV screens' },
 ]
@@ -261,9 +263,10 @@ export default function FamilyBoard({ board }) {
         <a className="fb-tv-link" href={tab === 'review' ? '/tv?mode=review' : '/tv'}>Open TV view ↗</a>
       </div>
       {board.demo && <div className="banner"><p>Demo family — sample data only. Connect Supabase to see yours.</p></div>}
-      {board.status === 'loading' && <div className="center">Loading…</div>}
-      {board.status === 'error' && <div className="err"><strong>Could not load the board.</strong> {board.error}</div>}
+      {board.status === 'loading' && tab !== 'finance' && <div className="center">Loading…</div>}
+      {board.status === 'error' && tab !== 'finance' && <div className="err"><strong>Could not load the board.</strong> {board.error}</div>}
       {board.status === 'ready' && tab === 'board' && <Overview board={board} />}
+      {tab === 'finance' && <Finance />}
       {board.status === 'ready' && tab === 'review' && <ReviewPanel board={board} />}
       {tab === 'screens' && <DeviceLinks demo={board.demo} />}
     </div>

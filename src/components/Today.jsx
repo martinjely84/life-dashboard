@@ -67,8 +67,7 @@ function TodoList() {
           <div className="gi-wrap" key={t.id}>
             <div className="gi">
               <button
-                className="gck"
-                style={t.done ? { background: '#c8a96e', borderColor: '#c8a96e', color: '#0d0f14' } : undefined}
+                className={`gck${t.done ? ' on' : ''}`}
                 onClick={() => toggleTodo(t.id)}
                 aria-label={t.done ? 'Mark not done' : 'Mark done'}
               >
@@ -125,8 +124,7 @@ function HabitList() {
             <div className="gi-wrap" key={h.id}>
               <div className="gi">
                 <button
-                  className="gck"
-                  style={done ? { background: '#4ecdc4', borderColor: '#4ecdc4', color: '#0d0f14' } : undefined}
+                  className={`gck${done ? ' on' : ''}`}
                   onClick={() => toggleHabit(h.id)}
                   aria-label={done ? 'Not done today' : 'Done today'}
                 >

@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { MEAL_PLAN } from '../lib/meals'
 
 // Family domain colour, so the planner reads as part of Family.
-const ACCENT = '#b088f9'
-const ELSIE = '#4ecdc4'
+const ACCENT = '#1b3a57'
+const ELSIE = '#3d5c6e'
 
 // Grocery ticks are per-week UI state, kept in this browser only — the
 // database schema is untouched. A new `week` in meals.js starts a fresh list.
@@ -126,8 +126,7 @@ function Grocery() {
                 <div className="gi-wrap" key={key}>
                   <label className="gi meal-gi">
                     <button
-                      className="gck"
-                      style={done ? { background: '#c8a96e', borderColor: '#c8a96e', color: '#0d0f14' } : undefined}
+                      className={`gck${done ? ' on' : ''}`}
                       onClick={() => toggle(key)}
                       aria-label={done ? `Untick ${item.name}` : `Tick ${item.name}`}
                     >
