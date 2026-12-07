@@ -33,10 +33,10 @@ export function sampleBoard(now = new Date()) {
   })
 
   const people = [
-    { id: 'alex', name: 'Alex', color: '#3B82F6', sort_order: 0, aliases: [] },
-    { id: 'sam', name: 'Sam', color: '#F472B6', sort_order: 1, aliases: [] },
-    { id: 'robin', name: 'Robin', color: '#2DD4BF', sort_order: 2, aliases: [] },
-    { id: 'jordan', name: 'Jordan', color: '#FBBF24', sort_order: 3, aliases: ['jordy'] },
+    { id: 'alex', name: 'Alex', color: '#1d4e89', sort_order: 0, aliases: [] },
+    { id: 'sam', name: 'Sam', color: '#9d3d66', sort_order: 1, aliases: [] },
+    { id: 'robin', name: 'Robin', color: '#0f6e68', sort_order: 2, aliases: [] },
+    { id: 'jordan', name: 'Jordan', color: '#8a5a00', sort_order: 3, aliases: ['jordy'] },
   ]
 
   const events = [
@@ -59,9 +59,9 @@ export function sampleBoard(now = new Date()) {
   ]
 
   const domains = [
-    { id: 'health', name: 'Health & Fitness', emoji: '💪', color: '#34D399', sort_order: 0 },
-    { id: 'family', name: 'Family', emoji: '🏡', color: '#A78BFA', sort_order: 1 },
-    { id: 'home', name: 'Home', emoji: '🔧', color: '#F59E0B', sort_order: 2 },
+    { id: 'health', name: 'Health & Fitness', emoji: '💪', color: '#0f6e68', sort_order: 0 },
+    { id: 'family', name: 'Family', emoji: '🏡', color: '#5c4d6e', sort_order: 1 },
+    { id: 'home', name: 'Home', emoji: '🔧', color: '#8a5a00', sort_order: 2 },
   ]
   const folders = [
     { id: 'f-health', domain_id: 'health', name: 'General' },

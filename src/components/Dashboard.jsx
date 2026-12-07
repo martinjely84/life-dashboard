@@ -82,6 +82,8 @@ export default function Dashboard({ onOpenDomain }) {
 
   return (
     <>
+      <Today />
+
       <div className="sl">
         Life domains — click to open, drag or use ‹ › to reorder&nbsp;
         <span style={{ fontFamily: 'var(--fm)', fontSize: 10, color: 'var(--dim)', letterSpacing: '.05em' }}>
@@ -105,8 +107,6 @@ export default function Dashboard({ onOpenDomain }) {
           ＋ New domain
         </button>
       </div>
-
-      <Today />
 
       {newDomain && (
         <DomainModal

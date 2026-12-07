@@ -68,16 +68,16 @@ function Node({ n, onSelect }) {
       <rect
         className="tbox"
         x={n.x} y={n.y} width={NW} height={NH} rx="10" ry="10"
-        fill={isRoot ? `${color}33` : isItem ? '#141720' : '#1c2030'}
+        fill={isRoot ? `${color}22` : isItem ? '#ffffff' : '#f7f8fa'}
         stroke={color}
         strokeWidth={isRoot ? 2 : 1.5}
-        strokeOpacity={isItem && n.done ? 0.3 : 0.7}
+        strokeOpacity={isItem && n.done ? 0.35 : 0.85}
         strokeDasharray={isItem ? '0' : '0'}
       />
 
       <text
         x={n.x + 13} y={n.y + (n.sub ? 23 : 32)}
-        fill={n.done ? '#4a4a5a' : '#e8e4d9'}
+        fill={n.done ? '#6d7b8c' : '#1c2838'}
         fontSize="13" fontWeight="600"
         fontFamily="Instrument Sans, sans-serif"
         textDecoration={n.done ? 'line-through' : 'none'}
@@ -86,7 +86,7 @@ function Node({ n, onSelect }) {
       </text>
 
       {n.sub && (
-        <text x={n.x + 13} y={n.y + 39} fill="#7a7a8a" fontSize="10" fontFamily="DM Mono, monospace">
+        <text x={n.x + 13} y={n.y + 39} fill="#526070" fontSize="10" fontFamily="DM Mono, monospace">
           {truncate(n.sub, 22)}
         </text>
       )}
@@ -112,7 +112,7 @@ function Node({ n, onSelect }) {
       )}
 
       {n.hidden > 0 && (
-        <text x={n.x + NW / 2} y={n.y + NH + 15} fill="#4a4a5a" fontSize="9"
+        <text x={n.x + NW / 2} y={n.y + NH + 15} fill="#6d7b8c" fontSize="9"
           fontFamily="DM Mono, monospace" textAnchor="middle">
           +{n.hidden} more ↓
         </text>
@@ -160,7 +160,7 @@ export default function Tree({ root, onSelect, maxDepth = 2 }) {
             const fx = e.from.x + NW / 2
             const tx = e.to.x + NW / 2
             return (
-              <g key={i} stroke="rgba(255,255,255,0.12)" strokeWidth="1.5" fill="none">
+              <g key={i} stroke="rgba(28,40,56,0.18)" strokeWidth="1.5" fill="none">
                 <line x1={fx} y1={e.from.y + NH} x2={fx} y2={midY} />
                 <line x1={fx} y1={midY} x2={tx} y2={midY} />
                 <line x1={tx} y1={midY} x2={tx} y2={e.to.y} />

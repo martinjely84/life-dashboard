@@ -1,13 +1,14 @@
 /* ───────────── FAMILY BOARD (/board) — phone + laptop ─────────────
-   Same data as the TV, in the app's own dark/gold look. One column on a
-   phone; two columns and a 7-day strip on a laptop. */
+   Same data as the TV, in the app's light palette. One column on a
+   phone; two columns and a 7-day strip on a laptop. The /tv route
+   keeps its own dark stylesheet. */
 .fb .panel.fb-card { padding:1.1rem 1.2rem; margin-bottom:1rem }
 .fb .fb-sl { margin-bottom:.75rem }
 .fb .pbadge { font-family:var(--fm); font-size:10px; color:var(--txt); background:var(--surf3); border-radius:20px; padding:1px 8px; letter-spacing:0 }
 .fb .empty { font-size:13px; color:var(--mut); padding:.25rem 0 }
 .fb .pill { font-family:var(--fm); font-size:10px; letter-spacing:.02em; text-transform:none; color:var(--mut); border:1px solid var(--bdrh); border-radius:20px; padding:0 7px; margin-left:6px; white-space:nowrap }
-.fb .pill.green { color:#7ec887; border-color:#7ec88766 }
-.fb .gck.on { background:var(--acc); border-color:var(--acc); color:#0d0f14 }
+.fb .pill.green { color:var(--ok); border-color:#1b7a4a55 }
+.fb .gck.on { background:var(--acc); border-color:var(--acc); color:var(--on-acc) }
 .fb .btn-s.danger { border-color:var(--red); color:var(--red) }
 .fb-hint { font-size:12px; color:var(--mut); margin-bottom:.75rem; line-height:1.5 }
 .fb-hint code, .fb-fresh code { font-family:var(--fm); font-size:11px }
@@ -17,7 +18,7 @@
 /* Sub-tabs */
 .fb-tabs { display:flex; align-items:center; gap:6px; margin-bottom:1.25rem; flex-wrap:wrap }
 .fb-tabs button { font-size:13px; font-weight:600; background:var(--surf); border:1px solid var(--bdr); border-radius:20px; color:var(--mut); padding:6px 14px; cursor:pointer; min-height:36px }
-.fb-tabs button.on { background:var(--acc); border-color:var(--acc); color:#0d0f14 }
+.fb-tabs button.on { background:var(--acc); border-color:var(--acc); color:var(--on-acc) }
 .fb-tv-link { margin-left:auto; font-family:var(--fm); font-size:11px; color:var(--acc); text-decoration:none }
 
 /* Header: date, colour key, clock */
@@ -30,7 +31,7 @@
 .fb-clock small { display:block; font-size:10px; color:var(--dim); letter-spacing:.1em; text-transform:uppercase; margin-top:4px }
 
 /* Clashes */
-.fb-clash { background:rgba(255,107,107,.1); border:1px solid var(--red); border-radius:12px; padding:.75rem 1rem; margin-bottom:1rem; font-size:13px }
+.fb-clash { background:#fdf2f1; border:1px solid var(--red); border-radius:12px; padding:.75rem 1rem; margin-bottom:1rem; font-size:13px }
 .fb-clash strong { color:var(--red) }
 .fb-clash ul { list-style:none; margin-top:4px }
 .fb-clash i { font-style:normal; font-family:var(--fm); font-size:10px; text-transform:uppercase; color:var(--red); letter-spacing:.05em }
@@ -48,7 +49,7 @@
 .fb-ev.past { opacity:.45 }
 .fb-ev.live { box-shadow:0 0 0 1px var(--m) inset }
 .fb-ev.clash { box-shadow:0 0 0 1px var(--red) inset }
-.fb-ev-time { font-family:var(--fm); font-size:12px; color:var(--m); filter:brightness(1.25); white-space:nowrap }
+.fb-ev-time { font-family:var(--fm); font-size:12px; color:var(--m); white-space:nowrap }
 .fb-ev-day { color:var(--mut) }
 .fb-ev-ti { min-width:0; overflow-wrap:anywhere }
 .fb-ev-who { font-size:11px; color:var(--mut); white-space:nowrap }
@@ -84,8 +85,8 @@
 .fb-todo.done .fb-todo-tx { text-decoration:line-through; color:var(--mut) }
 .fb-undo { font-family:var(--fm); font-size:10px; color:var(--acc) }
 .fb-due { font-family:var(--fm); font-size:10px; border:1px solid var(--bdrh); border-radius:20px; padding:1px 7px; white-space:nowrap; color:var(--mut) }
-.fb-due.today { color:#e8c06e; border-color:#e8c06e66 }
-.fb-due.overdue { color:var(--red); border-color:var(--red); background:rgba(255,107,107,.1) }
+.fb-due.today { color:var(--warn); border-color:#8a5a0055 }
+.fb-due.overdue { color:var(--red); border-color:var(--red); background:#fdf2f1 }
 
 /* Goals */
 .fb-goal-grp { margin-bottom:.75rem }
@@ -100,10 +101,10 @@
 .fb-act-tx { font-size:14px; font-weight:500 }
 .fb-act-meta { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:11px; color:var(--mut); margin-top:2px }
 .fb-act-due { font-weight:600; color:var(--txt) }
-.fb-act.soon .fb-act-due { color:#e8c06e }
-.fb-act.overdue { background:rgba(255,107,107,.08); box-shadow:0 0 0 1px rgba(255,107,107,.5) inset }
+.fb-act.soon .fb-act-due { color:var(--warn) }
+.fb-act.overdue { background:#fdf2f1; box-shadow:0 0 0 1px rgba(180,35,24,.35) inset }
 .fb-act.overdue .fb-act-due { color:var(--red) }
-.fb-acts.has-overdue .pbadge { background:var(--red); color:#0d0f14 }
+.fb-acts.has-overdue .pbadge { background:var(--red); color:#fff }
 
 /* Weekly review remote */
 .fb-timer.over { border-color:var(--red) }
@@ -120,9 +121,9 @@
 .fb-tm-ctl { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px }
 .fb-tm-ctl button { min-height:44px; padding:8px 4px }
 .fb-tm-ctl button:disabled { opacity:.4; cursor:default }
-.fb-cards.k-win { border-top:3px solid #34D399 }
-.fb-cards.k-decision { border-top:3px solid #93A8F4 }
-.fb-cards.k-parked { border-top:3px solid #A78BFA }
+.fb-cards.k-win { border-top:3px solid var(--ok) }
+.fb-cards.k-decision { border-top:3px solid var(--link) }
+.fb-cards.k-parked { border-top:3px solid #5c4d6e }
 
 /* TV screen links */
 .fb-fresh { margin-top:.5rem; padding:.75rem 1rem; border:1px solid var(--acc); border-radius:10px; background:var(--surf2); font-size:13px; display:flex; flex-direction:column; gap:8px }

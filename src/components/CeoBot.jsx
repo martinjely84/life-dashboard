@@ -47,10 +47,10 @@ function ActionBadge({ text }) {
     <div style={{
       display: 'flex', alignItems: 'center', gap: 8,
       padding: '6px 11px',
-      background: 'rgba(45,212,191,.09)',
-      border: '1px solid rgba(45,212,191,.22)',
+      background: 'var(--acc-soft, #e7eef5)',
+      border: '1px solid var(--bdr, #e3e7ee)',
       borderRadius: 7, fontSize: 12,
-      color: '#2dd4bf', fontFamily: 'monospace',
+      color: 'var(--acc, #1b3a57)', fontFamily: 'monospace',
       animation: 'ceo-fadein .2s ease',
     }}>
       ✓&nbsp;&nbsp;{text}
@@ -227,7 +227,7 @@ export default function CeoBot() {
         .ceo-dot:nth-child(2){animation-delay:.18s}
         .ceo-dot:nth-child(3){animation-delay:.36s}
         .ceo-bubble a{color:inherit;text-decoration:underline;text-underline-offset:2px;word-break:break-all}
-        .ceo-bubble code{font-family:monospace;font-size:12px;background:rgba(255,255,255,.08);padding:1px 5px;border-radius:3px}
+        .ceo-bubble code{font-family:monospace;font-size:12px;background:rgba(28,40,56,.06);padding:1px 5px;border-radius:3px}
         .ceo-bubble ul{padding-left:15px;margin-top:5px}
         .ceo-bubble li{margin-bottom:2px}
         .ceo-bubble strong{font-weight:700}
@@ -240,9 +240,9 @@ export default function CeoBot() {
         style={{
           position: 'fixed', bottom: 24, right: 24, zIndex: 600,
           width: 52, height: 52, borderRadius: '50%',
-          background: 'var(--acc, #c8a96e)', border: 'none', cursor: 'pointer',
+          background: 'var(--acc, #1b3a57)', color: 'var(--on-acc, #fff)', border: 'none', cursor: 'pointer',
           fontSize: 22, display: 'flex', alignItems: 'center', justifyContent: 'center',
-          boxShadow: '0 4px 24px rgba(200,169,110,.45)',
+          boxShadow: '0 4px 16px rgba(27,58,87,.22)',
           transform: open ? 'scale(.93)' : 'scale(1)',
           transition: 'transform .15s, box-shadow .15s',
         }}
@@ -253,10 +253,10 @@ export default function CeoBot() {
         position: 'fixed', bottom: 88, right: 24, zIndex: 600,
         width: 'min(390px, calc(100vw - 32px))',
         height: 'min(580px, calc(100vh - 120px))',
-        background: 'var(--surface, #141720)',
-        border: '1.5px solid var(--border, #1c2030)',
+        background: 'var(--surf, #fff)',
+        border: '1px solid var(--bdr, #e3e7ee)',
         borderRadius: 12, display: 'flex', flexDirection: 'column',
-        boxShadow: '0 16px 56px rgba(0,0,0,.55)',
+        boxShadow: '0 16px 40px rgba(28,40,56,.12)',
         opacity: open ? 1 : 0,
         pointerEvents: open ? 'all' : 'none',
         transform: open ? 'none' : 'translateY(14px) scale(.97)',
@@ -266,25 +266,25 @@ export default function CeoBot() {
         <div style={{
           display: 'flex', alignItems: 'center', gap: 10,
           padding: '13px 15px 11px',
-          borderBottom: '1px solid var(--border, #1c2030)',
+          borderBottom: '1px solid var(--bdr, #e3e7ee)',
           flexShrink: 0,
         }}>
           <span style={{ fontSize: 19 }}>⚡</span>
           <div style={{ flex: 1 }}>
-            <div style={{ fontWeight: 600, fontSize: 14, color: 'var(--text, #e8e4d9)' }}>
+            <div style={{ fontWeight: 600, fontSize: 14, color: 'var(--txt, #1c2838)' }}>
               Chief of Staff
             </div>
-            <div style={{ fontSize: 10, color: 'var(--mut, #7a7a8a)', fontFamily: 'monospace', letterSpacing: '.04em', marginTop: 1 }}>
+            <div style={{ fontSize: 10, color: 'var(--mut, #526070)', fontFamily: 'monospace', letterSpacing: '.04em', marginTop: 1 }}>
               LIFE COACH · DASHBOARD MANAGER
             </div>
           </div>
           <button
             onClick={() => { setHistory([]); setMsgs([]) }}
-            style={{ background: 'none', border: 'none', color: 'var(--mut, #7a7a8a)', cursor: 'pointer', fontSize: 10, fontFamily: 'monospace', padding: '3px 7px', borderRadius: 4, letterSpacing: '.05em' }}
+            style={{ background: 'none', border: 'none', color: 'var(--mut, #526070)', cursor: 'pointer', fontSize: 10, fontFamily: 'monospace', padding: '3px 7px', borderRadius: 4, letterSpacing: '.05em' }}
           >CLEAR</button>
           <button
             onClick={() => setOpen(false)}
-            style={{ background: 'none', border: 'none', color: 'var(--mut, #7a7a8a)', cursor: 'pointer', fontSize: 16, padding: '4px 7px', borderRadius: 5, lineHeight: 1 }}
+            style={{ background: 'none', border: 'none', color: 'var(--mut, #526070)', cursor: 'pointer', fontSize: 16, padding: '4px 7px', borderRadius: 5, lineHeight: 1 }}
           >✕</button>
         </div>
 
@@ -296,7 +296,7 @@ export default function CeoBot() {
           {msgs.map((m) => {
             if (m.type === 'typing') return (
               <div key={m.id} style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
-                <div style={{ padding: '10px 14px', background: 'var(--s2, #1c2030)', borderRadius: 12, borderBottomLeftRadius: 4, display: 'flex', gap: 5, alignItems: 'center' }}>
+                <div style={{ padding: '10px 14px', background: 'var(--surf2, #f7f8fa)', borderRadius: 12, borderBottomLeftRadius: 4, display: 'flex', gap: 5, alignItems: 'center' }}>
                   <div className="ceo-dot" />
                   <div className="ceo-dot" />
                   <div className="ceo-dot" />
@@ -308,7 +308,7 @@ export default function CeoBot() {
               <div key={m.id} style={{ display: 'flex', flexDirection: 'row-reverse', gap: 8 }}>
                 <div className="ceo-bubble" style={{
                   padding: '10px 13px', borderRadius: 12, borderBottomRightRadius: 4,
-                  background: 'var(--acc, #c8a96e)', color: '#0d0f14',
+                  background: 'var(--acc, #1b3a57)', color: 'var(--on-acc, #fff)',
                   fontSize: 13, lineHeight: 1.55, maxWidth: '86%',
                   wordBreak: 'break-word', fontWeight: 500,
                 }} dangerouslySetInnerHTML={{ __html: m.html }} />
@@ -318,7 +318,7 @@ export default function CeoBot() {
               <div key={m.id} style={{ display: 'flex', gap: 8 }}>
                 <div className="ceo-bubble" style={{
                   padding: '10px 13px', borderRadius: 12, borderBottomLeftRadius: 4,
-                  background: 'var(--s2, #1c2030)', color: 'var(--text, #e8e4d9)',
+                  background: 'var(--surf2, #f7f8fa)', color: 'var(--txt, #1c2838)',
                   fontSize: 13, lineHeight: 1.55, maxWidth: '86%', wordBreak: 'break-word',
                 }} dangerouslySetInnerHTML={{ __html: m.html }} />
               </div>
@@ -329,7 +329,7 @@ export default function CeoBot() {
         {/* Input */}
         <div style={{
           padding: '10px 12px 14px',
-          borderTop: '1px solid var(--border, #1c2030)',
+          borderTop: '1px solid var(--bdr, #e3e7ee)',
           display: 'flex', gap: 8, alignItems: 'flex-end', flexShrink: 0,
         }}>
           <textarea
@@ -344,23 +344,23 @@ export default function CeoBot() {
             placeholder="Ask anything, or say 'add X to Y'…"
             rows={1}
             style={{
-              flex: 1, background: 'var(--s2, #1c2030)',
-              border: '1.5px solid var(--border, #1c2030)',
-              borderRadius: 8, color: 'var(--text, #e8e4d9)',
+              flex: 1, background: 'var(--surf2, #f7f8fa)',
+              border: '1px solid var(--bdr, #e3e7ee)',
+              borderRadius: 8, color: 'var(--txt, #1c2838)',
               fontFamily: 'inherit', fontSize: 13,
               padding: '9px 12px', outline: 'none', resize: 'none',
               maxHeight: 120, lineHeight: 1.45,
               transition: 'border-color .15s',
             }}
-            onFocus={(e) => e.target.style.borderColor = 'var(--acc, #c8a96e)'}
-            onBlur={(e) => e.target.style.borderColor = 'var(--border, #1c2030)'}
+            onFocus={(e) => e.target.style.borderColor = 'var(--acc, #1b3a57)'}
+            onBlur={(e) => e.target.style.borderColor = 'var(--bdr, #e3e7ee)'}
           />
           <button
             onClick={send}
             disabled={streaming}
             style={{
-              background: 'var(--acc, #c8a96e)', border: 'none',
-              borderRadius: 8, color: '#0d0f14',
+              background: 'var(--acc, #1b3a57)', border: 'none',
+              borderRadius: 8, color: 'var(--on-acc, #fff)',
               fontSize: 16, fontWeight: 700, cursor: streaming ? 'default' : 'pointer',
               padding: '9px 13px', lineHeight: 1, flexShrink: 0,
               opacity: streaming ? .3 : 1, transition: 'opacity .15s',

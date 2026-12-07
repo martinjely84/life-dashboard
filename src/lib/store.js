@@ -488,7 +488,7 @@ export function addDomain({ name, emoji, color }) {
     id: uniqueDomainId(name),
     name,
     emoji: emoji || '\u{1F4C1}',
-    color: color || '#c8a96e',
+    color: color || '#1b3a57',
     score: 5,
     sort_order: state.domains.length,
   }

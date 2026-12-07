@@ -105,7 +105,7 @@ function ChildRow({ action, focused }) {
     >
       <button
         className="ack"
-        style={action.done ? { background: meta.color, borderColor: meta.color, color: '#0d0f14' } : undefined}
+        style={action.done ? { background: meta.color, borderColor: meta.color, color: '#1c2838' } : undefined}
         onClick={() => toggleItem(action.id)}
         aria-label={action.done ? 'Mark not done' : 'Mark done'}
       >
@@ -166,7 +166,7 @@ function ItemRow({ item, accent, focusItemId }) {
       >
         <button
           className="gck"
-          style={item.done ? { background: accent, borderColor: accent, color: '#0d0f14' } : undefined}
+          style={item.done ? { background: accent, borderColor: accent, color: '#1c2838' } : undefined}
           onClick={() => toggleItem(item.id)}
           aria-label={item.done ? 'Mark not done' : 'Mark done'}
         >
@@ -230,7 +230,7 @@ function ItemRow({ item, accent, focusItemId }) {
 }
 
 export default function ItemList({
-  items, folderId, accent = '#c8a96e', focusItemId = null, emptyText = 'Nothing here yet',
+  items, folderId, accent = '#1b3a57', focusItemId = null, emptyText = 'Nothing here yet',
 }) {
   const [text, setText] = useState('')
 
