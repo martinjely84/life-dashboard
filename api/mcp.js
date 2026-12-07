@@ -329,6 +329,8 @@ export default async function handler(req, res) {
 
   // Always authenticated: the owner key itself, or an access token issued
   // by /api/oauth/token. If no key is configured, nothing gets in.
+  // The Nov 18 hotfix that skipped this check is not restored: it issued
+  // a public constant token, which would leave this service-role endpoint open.
   if (!mcpKey()) return res.status(503).json({ error: configError() })
   if (!bearerOk(req)) {
     res.setHeader('WWW-Authenticate', 'Bearer')
