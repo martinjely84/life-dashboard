@@ -5,8 +5,9 @@ import {
 } from '../lib/store'
 import { DomainModal } from './Modal'
 import Today from './Today'
+import { useBots, botsForDomain } from '../lib/bots'
 
-function DomainCard({ def, index, count, onOpen, dragging, setDragging }) {
+function DomainCard({ def, index, count, onOpen, onOpenBot, bots, dragging, setDragging }) {
   const s = useStore()
   const [over, setOver] = useState(false)
   const counts = domainCounts(s, def.id)
@@ -70,15 +71,27 @@ function DomainCard({ def, index, count, onOpen, dragging, setDragging }) {
           <span className="dc-pill">{counts.actions} actions</span>
         </div>
       </div>
+      {bots && (
+        <div className="dc-bots" onClick={(e) => e.stopPropagation()}>
+          <span className="dc-bots-l">Bots</span>
+          {bots.length
+            ? bots.map((b) => (
+              <button key={b.id} className="dc-bot-chip" onClick={() => onOpenBot(b.id)}>{b.name}</button>
+            ))
+            : <span className="dc-bot-none">no bot yet</span>}
+        </div>
+      )}
     </div>
   )
 }
 
-export default function Dashboard({ onOpenDomain }) {
+export default function Dashboard({ onOpenDomain, onOpenBot }) {
   const s = useStore()
   const [newDomain, setNewDomain] = useState(false)
   const [dragging, setDragging] = useState(null)
   const defs = domainsSorted(s)
+  const roster = useBots()
+  const showBots = roster.status === 'ready' && roster.bots.length > 0
 
   return (
     <>
@@ -99,6 +112,8 @@ export default function Dashboard({ onOpenDomain }) {
             index={i}
             count={defs.length}
             onOpen={onOpenDomain}
+            onOpenBot={onOpenBot}
+            bots={showBots ? botsForDomain(roster.bots, d.id) : null}
             dragging={dragging}
             setDragging={setDragging}
           />

@@ -5,6 +5,7 @@ import './styles.css'
 import './board.css'
 import './tv.css'
 import './finance.css'
+import './bots.css'
 
 // /tv is the bedroom wall board and stays dark. Set that before the first
 // paint so the light app theme never flashes on the television.

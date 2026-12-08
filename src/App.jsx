@@ -5,6 +5,7 @@ import Lists from './components/Lists'
 import Today from './components/Today'
 import MealPlanner from './components/MealPlanner'
 import Finance from './components/Finance'
+import Bots from './components/Bots'
 import PersonPanel from './components/PersonPanel'
 import CeoBot from './components/CeoBot'
 import SignIn from './components/SignIn'
@@ -106,11 +107,14 @@ const DemoBoard = () => <FamilyBoard board={useDemoBoard()} />
 
 // Views with their own address, so a phone can bookmark /board.
 const PATHS = { board: '/board', finance: '/finance' }
+const pathFor = (v) => (v.name === 'bots' ? (v.slug ? `/bots/${encodeURIComponent(v.slug)}` : '/bots') : PATHS[v.name] || '/')
 const viewFromPath = () => {
   const path = window.location.pathname.replace(/\/+$/, '')
-  if (path === '/board') return 'board'
-  if (path === '/finance') return 'finance'
-  return 'dashboard'
+  if (path === '/board') return { name: 'board' }
+  if (path === '/finance') return { name: 'finance' }
+  const m = path.match(/^\/bots(?:\/([^/]+))?$/)
+  if (m) return { name: 'bots', slug: m[1] ? decodeURIComponent(m[1]) : null }
+  return { name: 'dashboard' }
 }
 
 export default function App() {
@@ -131,14 +135,14 @@ function Main() {
   const [gated, setGated] = useState(
     Boolean(PASSPHRASE) && sessionStorage.getItem('mld-gate') !== '1',
   )
-  const [view, setViewState] = useState({ name: viewFromPath() })
+  const [view, setViewState] = useState(viewFromPath)
   const setView = (v) => {
-    const path = PATHS[v.name] || '/'
+    const path = pathFor(v)
     if (window.location.pathname !== path) window.history.pushState(null, '', path)
     setViewState(v)
   }
   useEffect(() => {
-    const onPop = () => setViewState({ name: viewFromPath() })
+    const onPop = () => setViewState(viewFromPath())
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
@@ -162,6 +166,8 @@ function Main() {
           onClick={() => setView({ name: 'board' })}>Family board</button>
         <button className={view.name === 'finance' ? 'on' : ''}
           onClick={() => setView({ name: 'finance' })}>Finance</button>
+        <button className={view.name === 'bots' ? 'on' : ''}
+          onClick={() => setView({ name: 'bots', slug: null })}>Bots</button>
         <button className={view.name === 'dashboard' ? 'on' : ''}
           onClick={() => setView({ name: 'dashboard' })}>Dashboard</button>
         <button className={view.name === 'today' ? 'on' : ''}
@@ -192,15 +198,19 @@ function Main() {
       {/* Rolling summary pushed by the Family Finance bot. Demo figures when offline. */}
       {view.name === 'finance' && <Finance />}
 
+      {/* Roster mirrored from the box Command Centre (migration 04). Read-only. */}
+      {view.name === 'bots' && <Bots slug={view.slug} onOpen={(slug) => setView({ name: 'bots', slug })} />}
+
       {/* The family board shows its own loading and error states. */}
       {view.name === 'board' && (isCloud ? <MemberBoard /> : <DemoBoard />)}
 
-      {s.status === 'loading' && !['meals', 'board', 'finance'].includes(view.name) && <div className="center">Loading…</div>}
+      {s.status === 'loading' && !['meals', 'board', 'finance', 'bots'].includes(view.name) && <div className="center">Loading…</div>}
 
       {s.status === 'ready' && (
         <>
           {view.name === 'dashboard' && (
-            <Dashboard onOpenDomain={(id) => setView({ name: 'domain', id })} />
+            <Dashboard onOpenDomain={(id) => setView({ name: 'domain', id })}
+              onOpenBot={(slug) => setView({ name: 'bots', slug })} />
           )}
           {view.name === 'domain' && (
             <DomainView
