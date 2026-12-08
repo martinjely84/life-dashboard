@@ -21,6 +21,8 @@ family board online shows what the box knows. Run it on the box.
 | `calendar_sources` | `calendar_sources` | Name and feed status. **Not the ICS URL.** Error text has URLs redacted. |
 | `calendar_events` | `calendar_events` | Upsert by id. Gone from the box → `archived_at`. Descriptions and raw ICS aren't copied. |
 
+| `bots`, `bot_updates` | `bots`, `bot_updates` (migration 04) | `--only bots`. Upsert by id; the roster and the newest 40 feed lines per bot. A bot gone from the box gets `archived_at`. Read-only on the site (**Bots** tab, `/bots`, `/bots/<slug>`, and bot chips on the Life Domain cards). |
+
 **All-day events:** any event whose start is a bare date (`2026-11-20`)
 becomes an all-day event with `start_date`/`end_date`, even if the box
 flagged it as timed. The box had such rows, and reading them as instants
@@ -190,3 +192,22 @@ push is idempotent.
 - To-dos made on the web stay web-only (`source` is null) and the sync
   never touches them.
 - Tests: `npm test` covers the mapping and merge (`tests/sync-map.test.mjs`).
+
+
+## Bots tab (roster mirror)
+
+The **Bots** tab shows every bot on the desk, grouped by life area, one page per
+bot. It is **members-only**: the data lives in Supabase (migration
+`20261208_04_bots.sql`, RLS like Finance), never in the repo or in a public file.
+
+```bash
+# on the box (Command Centre CLI)
+cc bot publish --owner ceo          # the one command for Ops runs: refresh from open-items, then push
+cc bot push                         # push only (needs ~/.config/family-board/supabase.env)
+cc bot export --out bots.sql        # no key: SQL for the Supabase connector / SQL editor (idempotent)
+node scripts/sync-box/sync.mjs --only bots [--dry-run | --sql]   # what the above call
+```
+
+With no env file, `cc bot publish` writes `/workspace/desk/bots-publish.sql`; run it with
+the Supabase connector's `execute_sql` (project `nmfoqkrdalhhtymbekpp`). Nothing else changes.
+Lane → Life Domain mapping lives in `scripts/sync-box/bots.mjs` (`LANE_DOMAINS`, `BOT_DOMAINS`).

@@ -2,7 +2,7 @@
 // Push the box's Command Centre to-dos and calendar into Supabase.
 //
 //   node scripts/sync-box/sync.mjs [--env PATH] [--db PATH] [--dry-run]
-//                                  [--only todos|calendar] [--check-db]
+//                                  [--only todos|calendar|bots] [--check-db] [--sql]
 //
 // • Opens the box SQLite database READ-ONLY (Node's built-in node:sqlite,
 //   Node 22.5+). Nothing on the box is ever written.
@@ -17,6 +17,7 @@ import { readFileSync, statSync, existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { mapEvent, mapSource, mergeTodo, parseEnv, serviceKeyProblem } from './map.mjs'
+import { mapBot, mapUpdates, botsSql } from './bots.mjs'
 
 const DEFAULT_ENV = join(homedir(), '.config', 'family-board', 'supabase.env')
 const DEFAULT_DB = '/home/box/command-centre/data/cc.db'
@@ -33,7 +34,9 @@ if (flag('--help') || flag('-h')) {
 const DRY = flag('--dry-run')
 const CHECK_DB = flag('--check-db')
 const ONLY = opt('--only')
-if (ONLY && !['todos', 'calendar'].includes(ONLY)) fail('--only must be todos or calendar')
+const SQL = flag('--sql') // bots only: print SQL for the Supabase SQL editor / connector; no key, no network
+if (ONLY && !['todos', 'calendar', 'bots'].includes(ONLY)) fail('--only must be todos, calendar or bots')
+if (SQL && ONLY !== 'bots') fail('--sql needs --only bots')
 
 function fail(msg) {
   console.error(`sync: ${msg}`)
@@ -49,7 +52,7 @@ function loadConfig() {
     const st = statSync(envPath)
     if (st.mode & 0o077) console.warn(`sync: warning: ${envPath} is readable by other users — run: chmod 600 ${envPath}`)
     env = parseEnv(readFileSync(envPath, 'utf8'))
-  } else if (!CHECK_DB) {
+  } else if (!CHECK_DB && !SQL) {
     fail(`env file not found: ${envPath} (see docs/BOX_SYNC.md)`)
   }
   const get = (k) => process.env[k] || env[k]
@@ -77,7 +80,14 @@ async function readBox(dbPath) {
     const sources = db.prepare('SELECT id, name, last_synced_at, last_status, last_error, archived_at FROM calendar_sources').all()
     const events = db.prepare(`SELECT id, source_id, uid, recurrence_id, summary, location, starts_at, ends_at,
                                       all_day, status, archived_at FROM calendar_events`).all()
-    return { todos, sources, events }
+    // Bots roster (box Command Centre ≥ Dec 8 2026); absent on older boxes.
+    let bots = []
+    let botUpdates = []
+    try {
+      bots = db.prepare('SELECT * FROM bots').all()
+      botUpdates = db.prepare('SELECT * FROM bot_updates').all()
+    } catch { /* tables not there yet */ }
+    return { todos, sources, events, bots, botUpdates }
   } finally {
     db.close()
   }
@@ -187,17 +197,37 @@ async function syncCalendar(rest, box, now, only) {
   }
 }
 
+async function syncBots(rest, box) {
+  const bots = box.bots.map(mapBot)
+  const ids = new Set(bots.map((b) => b.id))
+  const updates = mapUpdates(box.botUpdates).filter((u) => ids.has(u.bot_id))
+  if (!DRY) {
+    if (bots.length) await rest.upsert('bots', bots)
+    if (updates.length) await rest.upsert('bot_updates', updates)
+  }
+  return { bots: bots.length, updates: updates.length }
+}
+
 // ── Main ─────────────────────────────────────────────────────────────
 async function main() {
   const cfg = loadConfig()
   const box = await readBox(cfg.db)
   const now = new Date().toISOString()
 
+  if (SQL) {
+    if (!box.bots.length) fail('no bots on the box (run: cc bot seed …)')
+    const bots = box.bots.map(mapBot)
+    const ids = new Set(bots.map((b) => b.id))
+    console.log(botsSql(bots, mapUpdates(box.botUpdates).filter((u) => ids.has(u.bot_id))))
+    return
+  }
+
   if (CHECK_DB) {
     // Offline: read the box and map everything, no network, no key needed.
     const mapped = box.events.map((e) => [e, mapEvent(e, now)])
     log('check-db', JSON.stringify({
       todos: box.todos.length,
+      bots: box.bots.length,
       calendar_sources: box.sources.map((s) => s.id),
       events: box.events.length,
       mappable: mapped.filter(([, m]) => m).length,
@@ -215,6 +245,7 @@ async function main() {
 
   const rest = restClient(cfg)
   const result = {}
+  if (ONLY === 'bots') result.bots = await syncBots(rest, box)
   if (!ONLY || ONLY === 'todos') result.todos = await syncTodos(rest, box, now)
   if (!ONLY || ONLY === 'calendar') result.calendar = await syncCalendar(rest, box, now, cfg.sources)
   log(DRY ? 'dry run (nothing written)' : 'synced', JSON.stringify(result))
