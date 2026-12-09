@@ -1,10 +1,10 @@
-// Calendar tab data. Behind the password gate the browser asks /api/calendar
-// (signed cookie required). Without the gate it falls back to a signed-in
-// Supabase read, and with no Supabase at all it shows a tiny sample so the
-// layout can be reviewed. Read-only: nothing here writes.
+// Calendar tab data. The browser asks /api/calendar, which needs the signed
+// password cookie and reads through public.calendar_query() with the server
+// key (migration 06). With no Supabase configured at all it shows a tiny
+// sample so the layout can be reviewed. Read-only: nothing here writes.
 
 import { useCallback, useEffect, useState } from 'react'
-import { hasSupabase, supabase } from './backend'
+import { hasSupabase } from './backend'
 
 export function sampleCalendar() {
   return {
@@ -22,24 +22,7 @@ async function viaApi() {
   try { body = await r.json() } catch { /* empty */ }
   if (r.status === 401) { window.dispatchEvent(new Event('cc-locked')); throw new Error('Locked. Enter the password again.') }
   if (r.ok && body?.data) return body.data
-  const err = new Error(body?.error || `Request failed (${r.status})`)
-  err.fallback = r.status === 404 || r.status === 503
-  throw err
-}
-
-async function viaSupabase() {
-  if (!supabase) throw new Error('No database connected')
-  const [items, gaps] = await Promise.all([
-    supabase.from('calendar_items').select('*').is('archived_at', null).order('start_date'),
-    supabase.from('calendar_gaps').select('*').is('archived_at', null).order('sort_order'),
-  ])
-  const error = items.error || gaps.error
-  if (error) throw new Error(error.message)
-  const hhmm = (t) => (t ? String(t).slice(0, 5) : null)
-  return {
-    items: (items.data || []).map((i) => ({ ...i, start_time: hhmm(i.start_time), end_time: hhmm(i.end_time) })),
-    gaps: gaps.data || [],
-  }
+  throw new Error(body?.error || `Request failed (${r.status})`)
 }
 
 export function useCalendar() {
@@ -49,15 +32,18 @@ export function useCalendar() {
 
   const load = useCallback(async () => {
     let data
-    try {
-      try { data = await viaApi() } catch (e) { if (e.fallback) data = await viaSupabase(); else throw e }
-    } catch (e) {
-      setSt({ status: 'error', demo: false, error: e.message, items: [], gaps: [] })
+    try { data = await viaApi() } catch (e) {
+      setSt((cur) => (cur.status === 'ready' ? cur : { status: 'error', demo: false, error: e.message, items: [], gaps: [] }))
       return
     }
     setSt({ status: 'ready', demo: false, error: null, items: data.items || [], gaps: data.gaps || [] })
   }, [])
 
-  useEffect(() => { if (hasSupabase) load() }, [load])
+  useEffect(() => {
+    if (!hasSupabase) return undefined
+    load()
+    const t = setInterval(load, 60 * 1000) // no realtime behind the gate; poll
+    return () => clearInterval(t)
+  }, [load])
   return st
 }
