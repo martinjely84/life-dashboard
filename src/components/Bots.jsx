@@ -1,5 +1,6 @@
 import { useBots, groupByLane, STATUS } from '../lib/bots'
 import { fmtDate, fmtTime } from '../lib/tz'
+import DeepDive from './deepdive/DeepDive'
 
 // Read-only mirror of the Grok Bot desk: an index grouped by life area and
 // one page per bot. Data comes from the box Command Centre (see
@@ -112,6 +113,8 @@ function BotPage({ bot, bots, updates, onOpen }) {
         {bot.lane && <span className="bt-chip">{bot.lane}</span>}
       </div>
       {bot.status_note && <p className="bt-statusnote">{bot.status_note}</p>}
+      {/* Tier 2: custom dashboard module, when this bot has one (deepdive/registry.js). */}
+      <DeepDive bot={bot} />
       <div className="bt-cols">
         <div className="bt-stack">
           <section className="panel bt-box">

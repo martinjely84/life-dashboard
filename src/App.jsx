@@ -7,6 +7,7 @@ import MealPlanner from './components/MealPlanner'
 import Finance from './components/Finance'
 import Bots from './components/Bots'
 import Calendar from './components/Calendar'
+import CeoOverview from './components/ceo/CeoOverview'
 import PersonPanel from './components/PersonPanel'
 import CeoBot from './components/CeoBot'
 import SignIn from './components/SignIn'
@@ -107,13 +108,14 @@ const MemberBoard = () => <FamilyBoard board={useMemberBoard()} />
 const DemoBoard = () => <FamilyBoard board={useDemoBoard()} />
 
 // Views with their own address, so a phone can bookmark /board.
-const PATHS = { board: '/board', finance: '/finance', calendar: '/calendar' }
+const PATHS = { board: '/board', finance: '/finance', calendar: '/calendar', ceo: '/ceo' }
 const pathFor = (v) => (v.name === 'bots' ? (v.slug ? `/bots/${encodeURIComponent(v.slug)}` : '/bots') : PATHS[v.name] || '/')
 const viewFromPath = () => {
   const path = window.location.pathname.replace(/\/+$/, '')
   if (path === '/board') return { name: 'board' }
   if (path === '/finance') return { name: 'finance' }
   if (path === '/calendar') return { name: 'calendar' }
+  if (path === '/ceo') return { name: 'ceo' }
   const m = path.match(/^\/bots(?:\/([^/]+))?$/)
   if (m) return { name: 'bots', slug: m[1] ? decodeURIComponent(m[1]) : null }
   return { name: 'dashboard' }
@@ -170,6 +172,8 @@ function Main() {
           onClick={() => setView({ name: 'calendar' })}>Calendar</button>
         <button className={view.name === 'finance' ? 'on' : ''}
           onClick={() => setView({ name: 'finance' })}>Finance</button>
+        <button className={view.name === 'ceo' ? 'on' : ''}
+          onClick={() => setView({ name: 'ceo' })}>CEO</button>
         <button className={view.name === 'bots' ? 'on' : ''}
           onClick={() => setView({ name: 'bots', slug: null })}>Bots</button>
         <button className={view.name === 'dashboard' ? 'on' : ''}
@@ -208,10 +212,13 @@ function Main() {
       {/* Roster mirrored from the box Command Centre (migration 04). Read-only. */}
       {view.name === 'bots' && <Bots slug={view.slug} onOpen={(slug) => setView({ name: 'bots', slug })} />}
 
+      {/* Tier 1: every bot at a glance (same bots roster as the Bots tab). */}
+      {view.name === 'ceo' && <CeoOverview onOpenBot={(slug) => setView({ name: 'bots', slug })} />}
+
       {/* The family board shows its own loading and error states. */}
       {view.name === 'board' && (isCloud ? <MemberBoard /> : <DemoBoard />)}
 
-      {s.status === 'loading' && !['meals', 'board', 'finance', 'bots', 'calendar'].includes(view.name) && <div className="center">Loading…</div>}
+      {s.status === 'loading' && !['meals', 'board', 'finance', 'bots', 'calendar', 'ceo'].includes(view.name) && <div className="center">Loading…</div>}
 
       {s.status === 'ready' && (
         <>
