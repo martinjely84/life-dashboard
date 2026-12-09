@@ -12,6 +12,8 @@ import Goals from './components/Goals'
 import Schedules from './components/Schedules'
 import Recurring from './components/Recurring'
 import Renewables from './components/Renewables'
+import Projects from './components/Projects'
+import QuotesPage from './components/QuotesPage'
 import CeoOverview from './components/ceo/CeoOverview'
 import PersonPanel from './components/PersonPanel'
 import CeoBot from './components/CeoBot'
@@ -115,9 +117,9 @@ const DemoBoard = () => <FamilyBoard board={useDemoBoard()} />
 // Views with their own address, so a phone can bookmark /board.
 const PATHS = {
   board: '/board', finance: '/finance', calendar: '/calendar', ceo: '/ceo',
-  habits: '/habits', goals: '/goals', schedules: '/schedules', recurring: '/recurring', renewables: '/renewables',
+  habits: '/habits', goals: '/goals', schedules: '/schedules', recurring: '/recurring', renewables: '/renewables', projects: '/projects', quotes: '/quotes', affirmations: '/affirmations',
 }
-const PLAN_VIEWS = ['habits', 'goals', 'schedules', 'recurring', 'renewables']
+const PLAN_VIEWS = ['habits', 'goals', 'schedules', 'recurring', 'renewables', 'projects', 'quotes', 'affirmations']
 const pathFor = (v) => (v.name === 'bots' ? (v.slug ? `/bots/${encodeURIComponent(v.slug)}` : '/bots') : PATHS[v.name] || '/')
 const viewFromPath = () => {
   const path = window.location.pathname.replace(/\/+$/, '')
@@ -200,6 +202,12 @@ function Main() {
           onClick={() => setView({ name: 'recurring' })}>Recurring</button>
         <button className={view.name === 'renewables' ? 'on' : ''}
           onClick={() => setView({ name: 'renewables' })}>Renewables</button>
+        <button className={view.name === 'projects' ? 'on' : ''}
+          onClick={() => setView({ name: 'projects' })}>Projects &amp; Ideas</button>
+        <button className={view.name === 'quotes' ? 'on' : ''}
+          onClick={() => setView({ name: 'quotes' })}>Quotes</button>
+        <button className={view.name === 'affirmations' ? 'on' : ''}
+          onClick={() => setView({ name: 'affirmations' })}>Affirmations</button>
         <button className={view.name === 'lists' ? 'on' : ''}
           onClick={() => setView({ name: 'lists' })}>Lists</button>
         <button className={view.name === 'meals' ? 'on' : ''}
@@ -263,6 +271,9 @@ function Main() {
           {view.name === 'schedules' && <Schedules />}
           {view.name === 'recurring' && <Recurring />}
           {view.name === 'renewables' && <Renewables />}
+          {view.name === 'projects' && <Projects />}
+          {view.name === 'quotes' && <QuotesPage kind="quotes" />}
+          {view.name === 'affirmations' && <QuotesPage kind="affirmations" />}
           {view.name === 'lists' && (
             <Lists
               onOpen={(row) => {
