@@ -5,7 +5,17 @@
 //   POST /api/plan { op, data }     → plan_write()   (op must be on the list below)
 // Habits do not use this: they live in the existing `habits` table and go
 // through /api/db like the to-do list.
+// Projects & Ideas (migration 10) uses the same route with its own functions:
+//   GET  /api/plan?board=projects           → projects_read()
+//   POST /api/plan { op: 'project_*', data } → projects_write()
+// Quotes & Affirmations (migration 11):
+//   GET  /api/plan?board=quotes|affirmations  → quotes_read()
+//   POST /api/plan { op: 'quote_*'|'affirmation_*' } → quotes_write()
 import { configured, unlocked, sameOrigin, dbRpc, serverKey } from './_lib/gate.js'
+
+export const PROJECT_OPS = new Set(['project_save', 'project_status', 'project_delete'])
+export const QUOTE_OPS = new Set(['quote_save', 'quote_delete', 'quote_approve', 'quote_reject', 'affirmation_save', 'affirmation_delete', 'affirmation_approve', 'affirmation_reject'])
+const BOARDS = new Set(['projects', 'quotes', 'affirmations'])
 
 export const OPS = new Set([
   'goal_save', 'goal_progress', 'goal_delete',
@@ -29,15 +39,29 @@ export default async function handler(req, res) {
 
   try {
     if (req.method === 'GET') {
-      const data = await dbRpc('plan_read', { p_key: serverKey() })
+      const board = String(req.query?.board || new URL(req.url, 'http://x').searchParams.get('board') || '')
+      if (board && !BOARDS.has(board)) return res.status(400).json({ error: 'unknown board' })
+      const data = board === 'projects'
+        ? await dbRpc('projects_read', { p_key: serverKey() })
+        : board
+          ? await dbRpc('quotes_read', { p_key: serverKey(), p_board: board })
+        : await dbRpc('plan_read', { p_key: serverKey() })
       return res.status(200).json({ data })
     }
     if (req.method === 'POST') {
       if (!sameOrigin(req)) return res.status(403).json({ error: 'Forbidden' })
       const b = await body(req)
-      if (!OPS.has(b.op)) return res.status(400).json({ error: 'unknown operation' })
+      if (!OPS.has(b.op) && !PROJECT_OPS.has(b.op) && !QUOTE_OPS.has(b.op)) return res.status(400).json({ error: 'unknown operation' })
       if (b.data == null || typeof b.data !== 'object' || Array.isArray(b.data)) return res.status(400).json({ error: 'bad data' })
       if (JSON.stringify(b.data).length > 20000) return res.status(400).json({ error: 'too large' })
+      if (PROJECT_OPS.has(b.op)) {
+        const data = await dbRpc('projects_write', { p_key: serverKey(), p_op: b.op, p_data: b.data })
+        return res.status(200).json({ data })
+      }
+      if (QUOTE_OPS.has(b.op)) {
+        const data = await dbRpc('quotes_write', { p_key: serverKey(), p_op: b.op, p_data: b.data })
+        return res.status(200).json({ data })
+      }
       const data = await dbRpc('plan_write', { p_key: serverKey(), p_op: b.op, p_data: b.data })
       return res.status(200).json({ data })
     }

@@ -27,10 +27,11 @@ export function FormModal({ title, fields, initial = {}, submitLabel = 'Save', o
             ) : f.type === 'checkbox' ? (
               <label className="pl-check"><input id={`f-${f.key}`} type="checkbox" checked={!!v[f.key]} onChange={(e) => set(f.key, e.target.checked)} /> {f.hint}</label>
             ) : (
-              <input id={`f-${f.key}`} type={f.type || 'text'} value={v[f.key]} placeholder={f.placeholder || ''}
+              <input id={`f-${f.key}`} type={f.type || 'text'} value={v[f.key]} placeholder={f.placeholder || ''} list={f.list ? `dl-${f.key}` : undefined}
                 autoFocus={f === fields[0]} onChange={(e) => set(f.key, e.target.value)}
                 inputMode={f.type === 'number' ? 'decimal' : undefined} step={f.type === 'number' ? 'any' : undefined} />
             )}
+            {f.list && <datalist id={`dl-${f.key}`}>{f.list.map((o) => <option key={o} value={o} />)}</datalist>}
             {f.hint && f.type !== 'checkbox' && <div className="pl-hint">{f.hint}</div>}
           </div>
         ))}
