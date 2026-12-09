@@ -1,0 +1,101 @@
+/* Habits · Goals · Schedules · Recurring · Renewables (light theme) */
+.pl-page { display:flex; flex-direction:column; gap:1rem }
+.pl-head { display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; flex-wrap:wrap }
+.pl-head h2 { font-family:var(--fd); font-weight:400; font-size:1.7rem; line-height:1.1 }
+.pl-head p { font-size:13px; color:var(--mut); margin-top:4px; max-width:60ch }
+.pl-head-r { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+.pbadge.warn { background:#fdf0d5; color:var(--warn) }
+
+.pl-card { background:var(--surf); border:1px solid var(--bdr); border-radius:14px; padding:1.1rem 1.2rem; box-shadow:var(--shadow) }
+.pl-card-h { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:.7rem; flex-wrap:wrap }
+.pl-card-h h3 { font-size:15px; font-weight:600 }
+.pl-sub { font-size:12px; color:var(--mut) }
+.pl-note { font-size:12px; color:var(--mut); margin-top:4px }
+.pl-list { list-style:none; display:flex; flex-direction:column; gap:.6rem }
+.pl-cols, .pl-areas { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; align-items:start }
+.pl-areas { grid-template-columns:repeat(2,minmax(0,1fr)) }
+@media (max-width:900px) { .pl-cols, .pl-areas { grid-template-columns:minmax(0,1fr) } }
+
+.pl-chip { font-family:var(--fm); font-size:10px; letter-spacing:.04em; padding:2px 8px; border-radius:20px; border:1px solid var(--bdr); color:var(--mut); white-space:nowrap; background:var(--surf2) }
+.pl-chip.ok, .pl-chip.confirmed, .pl-chip.done { color:var(--ok); border-color:#1b7a4a55; background:#eaf6ef }
+.pl-chip.draft { color:var(--warn); border-color:#8a5a0055; background:#fdf6e3 }
+.pl-chip.dropped { color:var(--dim) }
+
+/* habits */
+.pl-habit { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:6px 10px; align-items:center; padding:.55rem .6rem; border:1px solid var(--bdr); border-radius:10px; background:var(--surf2) }
+.pl-habit.on { background:#f0f8f3; border-color:#1b7a4a44 }
+.pl-habit-tx { grid-column:2; min-width:0; background:transparent; border:none; font-size:14px; font-weight:500; outline:none; padding:2px 0 }
+.pl-habit-tx:focus { border-bottom:1px solid var(--acc) }
+.pl-habit .gdl { grid-column:3; grid-row:1 }
+.pl-habit .pl-chip { grid-column:2; justify-self:start }
+.pl-habit .pl-streak { grid-column:3; grid-row:2; font-family:var(--fm); font-size:11px; color:var(--mut); justify-self:end }
+.pl-add { margin-top:.8rem }
+
+/* goals */
+.pl-goal { border:1px solid var(--bdr); border-radius:12px; padding:.8rem .9rem; background:var(--surf2); display:flex; flex-direction:column; gap:6px }
+.pl-goal.placeholder { background:transparent; border-style:dashed }
+.pl-goal-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap }
+.pl-goal-t { font-size:14px; line-height:1.35; min-width:0; flex:1 1 200px }
+.pl-prog { display:flex; align-items:center; gap:10px }
+.pl-prog-track { flex:1; height:8px; border-radius:6px; background:var(--track); overflow:hidden }
+.pl-prog-fill { height:100%; background:var(--acc); border-radius:6px; transition:width .4s }
+.pl-prog-n { font-family:var(--fm); font-size:11px; color:var(--mut); width:38px; text-align:right }
+.pl-goal-meta { display:flex; gap:14px; flex-wrap:wrap; font-size:12px }
+.pl-goal-meta em { font-style:normal; font-family:var(--fm); font-size:10px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); margin-right:5px }
+.pl-row-actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:2px }
+.pl-row-actions .btn-s, .pl-row-actions .btn-g, .pl-t-act .btn-s, .pl-t-act .btn-g, .pl-sched-side .btn-s, .pl-card-h .btn-s { padding:5px 12px; font-size:12px }
+.btn-s.danger:hover { border-color:var(--red); color:var(--red) }
+.pl-old { margin-top:.8rem; font-size:12px; color:var(--mut) }
+.pl-old summary { cursor:pointer }
+.pl-old ul { margin:.4rem 0 0 1.1rem }
+.pl-old li.dn { text-decoration:line-through }
+
+/* forms */
+.pl-form .pl-hint { font-size:11px; color:var(--dim); margin:-.7rem 0 .9rem }
+.pl-form .pl-check { display:flex; align-items:center; gap:8px; text-transform:none; letter-spacing:0; font-family:var(--fb); font-size:13px; color:var(--txt) }
+.pl-form .pl-check input { width:auto; margin:0 }
+.pl-actions { display:flex; justify-content:flex-end; gap:8px }
+.pl-err { color:var(--red); font-size:12px; margin-bottom:.8rem }
+.modal { max-height:92vh; overflow:auto }
+
+/* schedules + renewables rows */
+.pl-sched, .pl-ren { display:flex; gap:12px; align-items:center; justify-content:space-between; padding:.75rem .9rem; border:1px solid var(--bdr); border-radius:12px; background:var(--surf2) }
+.pl-sched.paused, .pl-sched.ended { opacity:.6 }
+.pl-sched-main { min-width:0 }
+.pl-sched-when { font-size:13px; color:var(--acc); font-weight:500 }
+.pl-sched-meta { display:flex; gap:10px; font-size:12px; color:var(--mut); flex-wrap:wrap }
+.pl-sched-side { display:flex; gap:6px; align-items:center; flex-shrink:0 }
+.pl-statsel { background:var(--bg); border:1px solid var(--bdrh); border-radius:8px; padding:5px 8px; font-size:12px; cursor:pointer }
+.pl-ren-date { width:104px; flex-shrink:0; display:flex; flex-direction:column; line-height:1.25 }
+.pl-ren-date b { font-size:15px; font-weight:700 }
+.pl-ren-date span { font-size:11px; color:var(--mut); font-family:var(--fm) }
+.pl-ren-main { flex:1; min-width:0 }
+.pl-ren.soon { background:#fff6e0; border-color:#e0b04a }
+.pl-ren.soon .pl-ren-date b, .pl-ren.soon .pl-ren-date span { color:var(--warn) }
+.pl-ren.overdue { background:#fdf2f1; border-color:var(--red) }
+.pl-ren.overdue .pl-ren-date b, .pl-ren.overdue .pl-ren-date span { color:var(--red) }
+.pl-ren.settled { opacity:.7 }
+.pl-gaps { list-style:none; display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--mut); max-height:260px; overflow:auto; margin-top:.5rem }
+.pl-gaps b { color:var(--txt); font-weight:600 }
+
+/* recurring table */
+.pl-table-card { padding:.4rem .6rem }
+.pl-table { width:100%; border-collapse:collapse; font-size:13px }
+.pl-table th { text-align:left; font-family:var(--fm); font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); padding:.6rem .5rem; border-bottom:1px solid var(--bdr) }
+.pl-table td { padding:.65rem .5rem; border-bottom:1px solid var(--bdr); vertical-align:top }
+.pl-table tr:last-child td { border-bottom:none }
+.pl-table tr.off td { opacity:.6 }
+.pl-t-act { display:flex; gap:6px; justify-content:flex-end; flex-wrap:wrap }
+.pl-table .due.overdue { color:var(--red); font-weight:600 }
+.pl-table .due.today, .pl-table .due.soon { color:var(--warn); font-weight:600 }
+@media (max-width:760px) {
+  .pl-table thead { display:none }
+  .pl-table, .pl-table tbody, .pl-table tr, .pl-table td { display:block; width:100% }
+  .pl-table tr { padding:.7rem .4rem; border-bottom:1px solid var(--bdr) }
+  .pl-table td { border:none; padding:.2rem .4rem; display:flex; gap:10px; justify-content:space-between }
+  .pl-table td[data-l]::before { content:attr(data-l); font-family:var(--fm); font-size:10px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); flex-shrink:0 }
+  .pl-t-main { display:block !important }
+  .pl-t-act { justify-content:flex-start !important; padding-top:.4rem !important }
+  .pl-sched, .pl-ren { flex-wrap:wrap }
+  .pl-ren-date { width:100% ; flex-direction:row; gap:10px; align-items:baseline }
+}
