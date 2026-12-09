@@ -24,6 +24,14 @@ export const DEEP_DIVES = {
       { name: 'LinkedIn', state: 'missing', note: 'Not connected. Profile URL and resume still to come from Martin.' },
     ],
   },
+  'health-bot': {
+    title: 'Health dashboard',
+    blurb: 'Heart valve history and the current ear issue, as supplied by Health Bot.',
+    load: lazy(() => import('./HealthDashboard')),
+    sources: [
+      { name: 'Health Bot notes', state: 'missing', note: 'Waiting for Health Bot to supply its dashboard section. Nothing has been entered yet.' },
+    ],
+  },
 }
 
 export const hasDeepDive = (slug) => Boolean(DEEP_DIVES[slug])

@@ -35,7 +35,8 @@
 .pl-goal { border:1px solid var(--bdr); border-radius:12px; padding:.8rem .9rem; background:var(--surf2); display:flex; flex-direction:column; gap:6px }
 .pl-goal.placeholder { background:transparent; border-style:dashed }
 .pl-goal-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap }
-.pl-goal-t { font-size:14px; line-height:1.35; min-width:0; flex:1 1 200px }
+.pl-goal-t { font-size:14px; line-height:1.35; min-width:0 }
+.pl-goal-top .pl-goal-t { flex:1 1 200px }
 .pl-prog { display:flex; align-items:center; gap:10px }
 .pl-prog-track { flex:1; height:8px; border-radius:6px; background:var(--track); overflow:hidden }
 .pl-prog-fill { height:100%; background:var(--acc); border-radius:6px; transition:width .4s }
@@ -99,3 +100,6 @@
   .pl-sched, .pl-ren { flex-wrap:wrap }
   .pl-ren-date { width:100% ; flex-direction:row; gap:10px; align-items:baseline }
 }
+
+/* Health Bot deep dive */
+.dd-ear-sum { padding:.4rem 0 .6rem } .dd-ear-sum p { font-size:13px; color:var(--mut); margin-top:3px }
