@@ -69,10 +69,10 @@ export default function QuotesPage({ kind }) {
   const [err, setErr] = useState('')
   const go = (fn) => run(fn, st.reload, setErr)
 
-  const books = useMemo(() => booksOf(approved), [approved])
-  const themes = useMemo(() => themesOf(approved), [approved])
   const approved = useMemo(() => st.items.filter((i) => i.approval !== 'pending'), [st.items])
   const pending = useMemo(() => st.items.filter((i) => i.approval === 'pending'), [st.items])
+  const books = useMemo(() => booksOf(approved), [approved])
+  const themes = useMemo(() => themesOf(approved), [approved])
   const shown = useMemo(() => filterEntries(approved, f), [approved, f])
   const groups = groupBy === 'none' ? null : groupEntries(shown, groupBy)
   const bookSuggestions = [...new Set([...SUGGESTED_BOOKS, ...books])]
