@@ -4,7 +4,8 @@
 // Read-only: nothing here writes.
 
 import { useCallback, useEffect, useState } from 'react'
-import { hasSupabase, supabase } from './backend'
+import { hasSupabase } from './backend'
+import { db as supabase } from './gateClient'
 import { sampleBots } from './botsModel'
 
 export { LANE_ORDER, STATUS, groupByLane, botsForDomain, sampleBots } from './botsModel'

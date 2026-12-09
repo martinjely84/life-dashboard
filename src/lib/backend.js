@@ -85,8 +85,10 @@ export const supabase = hasSupabase
   })
   : null
 
+import { db } from './gateClient'
+
 function supabaseBackend() {
-  const sb = supabase
+  const sb = db // password-gated server route (/api/db); see gateClient.js
 
   return {
     kind: 'supabase',
