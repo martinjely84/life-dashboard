@@ -37,9 +37,12 @@ export const needsMartin = (text) => /\bMartin\b/.test(String(text || '')) || /\
 
 const items = (b) => (Array.isArray(b.open_items) ? b.open_items : [])
 
+/** Feed rows written by the one-off roster seed are not bot activity. */
+export const isSeedRow = (u) => /^Mirrored into Command Centre \(roster seed/.test(String(u?.text || ''))
+
 export const lastSeen = (bot, updates = []) => {
   let t = bot.last_update_at ? new Date(bot.last_update_at).getTime() : 0
-  for (const u of updates) if (u.bot_id === bot.id) t = Math.max(t, new Date(u.created_at).getTime() || 0)
+  for (const u of updates) if (u.bot_id === bot.id && !isSeedRow(u)) t = Math.max(t, new Date(u.created_at).getTime() || 0)
   return t || null
 }
 
@@ -47,7 +50,7 @@ export const lastSeen = (bot, updates = []) => {
 export function ceoMetrics(bots, updates = [], now = Date.now()) {
   const by = (pred) => bots.filter(pred).length
   const quiet = bots.filter((b) => { const t = lastSeen(b, updates); return !t || now - t > 7 * DAY })
-  const recentUpdates = updates.filter((u) => now - new Date(u.created_at).getTime() <= DAY)
+  const recentUpdates = updates.filter((u) => !isSeedRow(u) && now - new Date(u.created_at).getTime() <= DAY)
   const recentBots = new Set([
     ...recentUpdates.map((u) => u.bot_id),
     ...bots.filter((b) => b.last_update_at && now - new Date(b.last_update_at).getTime() <= DAY).map((b) => b.id),

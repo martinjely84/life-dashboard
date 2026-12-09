@@ -52,3 +52,9 @@ test('check-ins split', () => {
   assert.deepEqual(r.upcoming.map((c) => c.id), ['b'])
   assert.deepEqual(r.done.map((c) => c.id), ['c'])
 })
+
+test('roster seed rows are not activity', () => {
+  const m = ceoMetrics([{ id: 'z', status: 'active', open_items: [] }], [{ bot_id: 'z', text: 'Mirrored into Command Centre (roster seed, Dec 8 2026)', created_at: '2026-12-08T22:00:00Z' }], now)
+  assert.equal(m.updates24, 0)
+  assert.equal(m.quiet, 1)
+})
