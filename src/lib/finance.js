@@ -3,7 +3,8 @@
 // synthetic sample so the layout can be reviewed.
 
 import { useCallback, useEffect, useState } from 'react'
-import { hasSupabase, supabase } from './backend'
+import { hasSupabase } from './backend'
+import { db as supabase } from './gateClient'
 import { presentFinance, sampleDigest } from '../../scripts/sync-finance/model.mjs'
 
 const TABLES = ['finance_snapshots', 'finance_periods', 'finance_items', 'finance_notes']

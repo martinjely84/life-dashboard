@@ -70,8 +70,8 @@ function Header() {
         <div className={`sync${isCloud ? ' cloud' : ''}`}>
           {isCloud ? '☁ synced' : '○ local only'}
         </div>
-        {auth.email && (
-          <button className="signout" onClick={signOut} title={`Signed in as ${auth.email}`}>Sign out</button>
+        {auth.status === 'member' && (
+          <button className="signout" onClick={signOut} title="Ask for the password again on this device">Lock</button>
         )}
       </div>
     </header>

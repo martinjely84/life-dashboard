@@ -13,7 +13,7 @@
 // local clock (keeps the review timer honest on a TV with a wrong clock).
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { supabase } from './backend'
+import { db as supabase } from './gateClient'
 import { useStore, toggleTodo, addTodo } from './store'
 import { dateKey, addDays, isoWeek } from './tz'
 import { sampleBoard } from './sampleBoard'

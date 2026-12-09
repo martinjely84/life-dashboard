@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { supabase } from '../../lib/backend'
+import { db as supabase } from '../../lib/gateClient'
 import { fmtDate, fmtTime } from '../../lib/tz'
 
 // TV screens: read-only links for TVs and other shared screens (Fire TV

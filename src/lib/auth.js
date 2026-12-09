@@ -1,18 +1,15 @@
-// Sign-in state. Family members sign in with a magic link (Supabase Auth);
-// whether an account may see anything is decided in the database by the
-// app_members allowlist (is_family_member()), not here — this module only
-// asks, so it can show a helpful screen instead of an empty app.
+// Access state for the password gate. The password is checked on the server
+// (/api/gate); on success the browser gets a signed httpOnly cookie for 30
+// days, so this module only asks the server whether the cookie is valid.
 //
-// status: local       — no Supabase configured (localStorage demo mode)
-//         loading     — reading a stored session
-//         signed-out
-//         checking    — signed in, asking the database about membership
-//         member      — on the allowlist: load the app
-//         not-member  — signed in, but not on the allowlist
-//         error       — couldn't ask (e.g. migration 01 not applied yet)
+// status: local     — no Supabase configured (localStorage demo mode)
+//         loading   — asking the server
+//         signed-out — show the password screen
+//         member    — unlocked
 
 import { useSyncExternalStore } from 'react'
 import { supabase } from './backend'
+import { gateStatus, gateLock } from './gateClient'
 
 let auth = { status: supabase ? 'loading' : 'local', email: null, error: null }
 const listeners = new Set()
@@ -23,43 +20,15 @@ export const useAuth = () => useSyncExternalStore(
   () => auth,
 )
 
-let checkedUser = null
-
-async function check(session) {
-  if (!session) {
-    checkedUser = null
-    set({ status: 'signed-out', email: null, error: null })
-    return
-  }
-  const user = session.user
-  if (checkedUser === user.id && ['member', 'not-member'].includes(auth.status)) return
-  checkedUser = user.id
-  set({ status: 'checking', email: user.email, error: null })
-  const { data, error } = await supabase.rpc('is_family_member')
-  if (checkedUser !== user.id) return // signed out or switched meanwhile
-  if (error) set({ status: 'error', error: error.message })
-  else set({ status: data ? 'member' : 'not-member' })
+export async function refreshGate() {
+  if (!supabase) return
+  const ok = await gateStatus()
+  set({ status: ok ? 'member' : 'signed-out' })
 }
 
-if (supabase) {
-  // Supabase calls made inside onAuthStateChange can deadlock its auth
-  // lock, so the membership check runs on the next tick.
-  supabase.auth.onAuthStateChange((_event, session) => { setTimeout(() => check(session), 0) })
+if (supabase && typeof window !== 'undefined') {
+  refreshGate()
+  window.addEventListener('cc-locked', () => set({ status: 'signed-out' }))
 }
 
-export async function sendMagicLink(email) {
-  const { error } = await supabase.auth.signInWithOtp({
-    email: email.trim().toLowerCase(),
-    options: {
-      // Only accounts that already exist (invited in Supabase) can sign in.
-      shouldCreateUser: false,
-      emailRedirectTo: `${window.location.origin}${window.location.pathname}`,
-    },
-  })
-  if (error) throw error
-}
-
-export async function signOut() {
-  await supabase.auth.signOut()
-  window.location.reload() // drop every cached row from memory
-}
+export const signOut = () => gateLock()

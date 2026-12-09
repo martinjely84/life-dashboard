@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { supabase } from '../../lib/backend'
+import { db as supabase } from '../../lib/gateClient'
 import { REVIEW_STEPS, REVIEW_TOTAL_MIN, REVIEW_BUFFER_MIN, CARD_KINDS, reviewTimer, fmtClock } from '../../lib/board'
 
 // Weekly review remote control (phone/laptop). The TV shows the review at
