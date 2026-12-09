@@ -28,6 +28,7 @@ export default function DeepDive({ bot }) {
       <Suspense fallback={<div className="center">Loading dashboard…</div>}>
         <Module bot={bot} sources={dd.sources} />
       </Suspense>
+      <div className="sl dd-desk">Desk status</div>
     </section>
   )
 }

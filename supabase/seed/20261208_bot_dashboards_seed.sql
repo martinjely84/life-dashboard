@@ -80,9 +80,9 @@ on conflict (id) do update set kind = excluded.kind, title = excluded.title, det
 
 -- ── Career: scheduled check-in questions (from the Career bot's open items) ──
 insert into career_checkins (id, question, why, cadence, next_due, sort_order) values
-  ('ck-next-goal', 'What is your next career goal: promotion at BAE, a raise, or a new role? Any target title or pay?', 'Sets the target future state.', 'once', '2026-12-09', 1),
-  ('ck-title-grade', 'What is your exact BAE job title, grade or level, and when did you start at BAE and in this role?', 'Fills the current-role card.', 'once', '2026-12-09', 2),
-  ('ck-recruiter', 'The Oct 22 Olney Quality Engineer recruiter approach: still exploring, or closed?', 'Closes the timeline item.', 'once', '2026-12-09', 3),
+  ('ck-next-goal', 'What is your next career goal: promotion at BAE, a raise, or a new role? Any target title or pay?', 'Sets the target future state.', 'once', '2026-12-08', 1),
+  ('ck-title-grade', 'What is your exact BAE job title, grade or level, and when did you start at BAE and in this role?', 'Fills the current-role card.', 'once', '2026-12-08', 2),
+  ('ck-recruiter', 'The Oct 22 Olney Quality Engineer recruiter approach: still exploring, or closed?', 'Closes the timeline item.', 'once', '2026-12-08', 3),
   ('ck-review', 'When was your last BAE performance review (date, rating, key feedback), and when is the next review or pay cycle?', 'Plans the next raise conversation.', 'once', '2026-12-16', 4),
   ('ck-wins', 'List 3–5 BAE achievements from the last 1–2 years: what you did, the metric, the impact.', 'Starts the achievement log.', 'once', '2026-12-16', 5),
   ('ck-cssbb-plan', 'CSSBB: which 2027 exam window, how many study hours a week, and does BAE sponsor the exam?', 'Turns the Black Belt goal into a plan.', 'once', '2026-12-23', 6),
