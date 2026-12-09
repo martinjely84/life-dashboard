@@ -2,11 +2,12 @@
 // Same rules as /api/db: needs the signed password cookie, then calls the
 // database with the server key. Only two fixed operations exist:
 //   GET  /api/dash?board=personal-trainer|career   → dash_read()
+//   GET  /api/dash?board=health-bot                → health_dash_read()
 //   POST /api/dash { board:'career', action:'answer', checkin, answer }
 //                                                   → dash_checkin_answer()
 import { configured, unlocked, sameOrigin, dbRpc, serverKey } from './_lib/gate.js'
 
-const BOARDS = new Set(['personal-trainer', 'career'])
+const BOARDS = new Set(['personal-trainer', 'career', 'health-bot'])
 
 async function body(req) {
   if (req.body && typeof req.body === 'object') return req.body
@@ -25,7 +26,10 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       const board = String(req.query?.board || new URL(req.url, 'http://x').searchParams.get('board') || '')
       if (!BOARDS.has(board)) return res.status(400).json({ error: 'unknown board' })
-      const data = await dbRpc('dash_read', { p_key: serverKey(), p_board: board })
+      // health-bot has its own function so dash_read() stays untouched.
+      const data = board === 'health-bot'
+        ? await dbRpc('health_dash_read', { p_key: serverKey() })
+        : await dbRpc('dash_read', { p_key: serverKey(), p_board: board })
       return res.status(200).json({ data })
     }
     if (req.method === 'POST') {
