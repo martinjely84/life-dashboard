@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react'
-import Dashboard from './components/Dashboard'
+import Dashboard, { TvScreens } from './components/Dashboard'
 import DomainView from './components/DomainView'
 import Lists from './components/Lists'
 import Today from './components/Today'
 import MealPlanner from './components/MealPlanner'
-import Finance from './components/Finance'
-import Bots from './components/Bots'
 import Calendar from './components/Calendar'
 import Habits from './components/Habits'
 import Goals from './components/Goals'
@@ -16,12 +14,10 @@ import CeoOverview from './components/ceo/CeoOverview'
 import PersonPanel from './components/PersonPanel'
 import CeoBot from './components/CeoBot'
 import SignIn from './components/SignIn'
-import FamilyBoard from './components/board/FamilyBoard'
 import TvPage from './components/board/TvPage'
 import { useStore, init, isCloud, replaceAllWith } from './lib/store'
 import { hasSupabase } from './lib/backend'
 import { useAuth, signOut } from './lib/auth'
-import { useMemberBoard, useDemoBoard } from './lib/boardData'
 import { detectLegacy, rowsFromLegacy, dismissLegacy, legacyDismissed } from './lib/migrate'
 import { viewFromPathname, pathForView, schedulesSectionUrl } from './lib/nav'
 
@@ -110,21 +106,22 @@ function LegacyBanner({ legacy, onDone }) {
   )
 }
 
-const MemberBoard = () => <FamilyBoard board={useMemberBoard()} />
-const DemoBoard = () => <FamilyBoard board={useDemoBoard()} />
-
-// Views with their own address, so a phone can bookmark /board.
-// /recurring and /renewables are old bookmarks: rewrite them onto the
-// matching section of /schedules before the page paints.
+// Views with their own address, so a phone can bookmark /calendar and the rest.
+// /board, /finance and /bots no longer have pages. /recurring and /renewables
+// are old bookmarks: rewrite them onto the matching section of /schedules.
 const viewFromPath = () => {
   const view = viewFromPathname(window.location.pathname)
+  if (view.removed) {
+    if (window.location.pathname !== '/') window.history.replaceState(null, '', '/')
+    return { name: 'dashboard' }
+  }
   if (view.section) {
     const next = schedulesSectionUrl(view.section)
     if (`${window.location.pathname}${window.location.hash}` !== next) {
       window.history.replaceState(null, '', next)
     }
   }
-  return view.slug !== undefined ? { name: view.name, slug: view.slug } : { name: view.name }
+  return { name: view.name }
 }
 
 export default function App() {
@@ -178,16 +175,10 @@ function Main() {
       <Header />
 
       <nav className="nav">
-        <button className={view.name === 'board' ? 'on' : ''}
-          onClick={() => setView({ name: 'board' })}>Family board</button>
         <button className={view.name === 'calendar' ? 'on' : ''}
           onClick={() => setView({ name: 'calendar' })}>Calendar</button>
-        <button className={view.name === 'finance' ? 'on' : ''}
-          onClick={() => setView({ name: 'finance' })}>Finance</button>
         <button className={view.name === 'ceo' ? 'on' : ''}
           onClick={() => setView({ name: 'ceo' })}>CEO</button>
-        <button className={view.name === 'bots' ? 'on' : ''}
-          onClick={() => setView({ name: 'bots', slug: null })}>Bots</button>
         <button className={view.name === 'dashboard' ? 'on' : ''}
           onClick={() => setView({ name: 'dashboard' })}>Dashboard</button>
         <button className={view.name === 'today' ? 'on' : ''}
@@ -227,28 +218,21 @@ function Main() {
       {/* Static plan from src/lib/meals.js — doesn't need the database. */}
       {view.name === 'meals' && <MealPlanner />}
 
-      {/* Rolling summary pushed by the Family Finance bot. Demo figures when offline. */}
-      {view.name === 'finance' && <Finance />}
-
       {/* Day / week / month / year views of dated household items (migration 06). Read-only. */}
       {view.name === 'calendar' && <Calendar />}
 
-      {/* Roster mirrored from the box Command Centre (migration 04). Read-only. */}
-      {view.name === 'bots' && <Bots slug={view.slug} onOpen={(slug) => setView({ name: 'bots', slug })} />}
+      {/* Tier 1: every bot at a glance. Read-only; bot detail pages are gone. */}
+      {view.name === 'ceo' && <CeoOverview />}
 
-      {/* Tier 1: every bot at a glance (same bots roster as the Bots tab). */}
-      {view.name === 'ceo' && <CeoOverview onOpenBot={(slug) => setView({ name: 'bots', slug })} />}
+      {s.status === 'loading' && !['meals', 'calendar', 'ceo'].includes(view.name) && <div className="center">Loading…</div>}
 
-      {/* The family board shows its own loading and error states. */}
-      {view.name === 'board' && (isCloud ? <MemberBoard /> : <DemoBoard />)}
-
-      {s.status === 'loading' && !['meals', 'board', 'finance', 'bots', 'calendar', 'ceo'].includes(view.name) && <div className="center">Loading…</div>}
+      {/* Screen links talk to Supabase directly, so they stay available if the domain store is still loading or down. */}
+      {view.name === 'dashboard' && s.status !== 'ready' && <TvScreens />}
 
       {s.status === 'ready' && (
         <>
           {view.name === 'dashboard' && (
-            <Dashboard onOpenDomain={(id) => setView({ name: 'domain', id })}
-              onOpenBot={(slug) => setView({ name: 'bots', slug })} />
+            <Dashboard onOpenDomain={(id) => setView({ name: 'domain', id })} />
           )}
           {view.name === 'domain' && (
             <DomainView

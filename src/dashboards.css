@@ -15,7 +15,8 @@
 .ceo-filters button, .dd-win button { font-size:12px; background:var(--surf); border:1px solid var(--bdr); border-radius:20px; padding:5px 12px; color:var(--mut); cursor:pointer; min-height:32px }
 .ceo-filters button.on, .dd-win button.on { background:var(--acc); border-color:var(--acc); color:var(--on-acc, #fff) }
 .ceo-shown { font-family:var(--fm); font-size:11px; color:var(--dim); margin-left:auto }
-.ceo-card { position:relative }
+.ceo-card { position:relative; cursor:default }
+.ceo-botname { flex-shrink:0; font-size:11px; font-weight:600; color:var(--txt); min-width:96px }
 .ceo-lbl { font-family:var(--fm); font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--dim) }
 .ceo-lbl b { color:var(--txt); font-weight:600 } .ceo-lbl em { color:var(--red); font-style:normal; text-transform:none; letter-spacing:0 }
 .ceo-last, .ceo-open { display:flex; flex-direction:column; gap:2px; border-top:1px solid var(--bdr); padding-top:6px }

@@ -1,5 +1,9 @@
 # Family board — what to apply, in order
 
+> The phone/laptop **Family board**, **Finance** and **Bots** tabs have been
+> removed from the app. `/tv` is unchanged. Make a TV link on
+> **Dashboard → TV screens**. The tables and sync scripts below are unchanged.
+
 This branch moves the box's "Command Centre" `/tv` board into this app and
 closes the database to the public. **Nothing here has been applied to the
 live Supabase project or Vercel.** Do the steps below yourself, in order.
@@ -14,7 +18,7 @@ Each step leaves the live site working.
 | 5 | Vercel | Deploy this branch (merge the PR). Check you can sign in and see your data | — |
 | 6 | Box | Set up the sync (see [docs/BOX_SYNC.md](docs/BOX_SYNC.md)), run it once | No |
 | 7 | Supabase → SQL editor | Run `supabase/migrations/20261117_02_lock_down_anon.sql` | **Yes**: the old deploy stops working, which is the point |
-| 8 | Phone / laptop | Family board → TV screens → make a link for each TV | — |
+| 8 | Phone / laptop | Dashboard → TV screens → make a link for each TV | — |
 | 9 | Supabase → SQL editor | Run `supabase/migrations/20261201_03_finance.sql` | No |
 | 10 | Family Finance bot | Push a rolling digest (see [docs/BOX_SYNC.md](docs/BOX_SYNC.md)) | No |
 
@@ -99,10 +103,10 @@ grant page.
 
 Merge the PR (or deploy the branch as a preview first). Then:
 
-- `/` and `/board` show a sign-in screen. Enter your email, open the link,
+- `/` shows a sign-in screen. Enter your email, open the link,
   and you're in. The session persists, so phones stay signed in.
-- **Family board** tab: today, to-dos (tick one), goals, big actions, and
-  the 7-day week. The week stays empty until step 6.
+- **Dashboard** shows to-dos (tick one). The week is on **Calendar**, and
+  stays empty until step 6. `/tv` is the dark wall board.
 - Someone not on the allowlist sees "isn't on this board's family list".
 
 ## 6. Box sync
@@ -138,7 +142,7 @@ header of the migration file.
 
 ## 8. TVs
 
-On a signed-in phone or laptop, go to **Family board → TV screens**. Name the
+On a signed-in phone or laptop, open **Dashboard → TV screens**. Name the
 screen and choose **Make link**, then copy the link (it's shown once). Open it
 in the TV's browser (Fire TV: Silk) and bookmark it. Use
 `…/tv?mode=review#k=…` for the weekly review layout. **Revoke** stops that
@@ -189,17 +193,14 @@ The tables hold summaries only. Do not put account numbers, salaries or
 mortgage details in them. The push script refuses text that looks like a
 card or account number, and refuses keys such as `account_number` or `iban`.
 
-Until the first push, the Finance tab on a signed-in app says nothing has
-been pushed yet. With no Supabase configured, the tab shows labelled
-sample figures so the layout can be reviewed. Those figures are fake.
+Until the first push, the finance tables are empty. The app no longer has a
+Finance tab; the rows are still what the bot pushes.
 
 ## 10. Check
 
-- **Finance** in the top nav, and **Family board → Finance**, show the same
-  rolling summary.
 - Phone and laptop use the light theme. `/tv` stays dark.
-- To-dos stay at the top of the dashboard and of the family board, with
-  quick-add and a one-tap tick.
+- To-dos stay at the top of the dashboard, with quick-add and a one-tap tick.
+- **Dashboard → TV screens** can make a read-only `/tv` link.
 
 ## What did NOT change
 

@@ -13,7 +13,7 @@ import {
 // a day that overflows shows "+N more".
 // Review mode (?mode=review) is the weekly family review on the wall: theme,
 // a shorter week, the shared step timer and the Wins / Decisions / Parked
-// cards. It's driven from a phone or laptop (Family board → Weekly review).
+// cards. Open it with /tv?mode=review (a TV link can include ?mode=review before the #).
 
 const WEEK_DAYS = 7
 const PAGE_MS = 15 * 1000

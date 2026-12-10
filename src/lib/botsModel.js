@@ -1,4 +1,4 @@
-// Pure helpers for the Bots tab (no Supabase import, so node:test can load them).
+// Pure helpers for the CEO roster (no Supabase import, so node:test can load them).
 
 export const LANE_ORDER = [
   'Command & ops', 'Family & kids', 'Spouse', 'Health & fitness', 'Money & tax', 'Career & learning',
