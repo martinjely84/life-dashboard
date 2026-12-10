@@ -13,7 +13,7 @@ test('recurring and renewables open the schedules page at that section', () => {
 test('dashboard is the first tab and the signed-in home page', () => {
   assert.equal(NAV[0].name, 'dashboard')
   assert.equal(NAV[0].label, 'Dashboard')
-  assert.equal(NAV[1].name, 'calendar')
+  assert.equal(NAV[1].name, 'lists')
   assert.deepEqual(viewFromPathname('/'), { name: 'dashboard' })
   assert.deepEqual(viewFromPathname(''), { name: 'dashboard' })
   assert.deepEqual(viewFromPathname('/not-a-page'), { name: 'dashboard', fallback: true })
@@ -41,4 +41,11 @@ test('removed Family board, Finance and Bots addresses open the dashboard', () =
   assert.deepEqual(viewFromPathname('/finance/'), { name: 'dashboard', removed: true })
   assert.deepEqual(viewFromPathname('/bots'), { name: 'dashboard', removed: true })
   assert.deepEqual(viewFromPathname('/bots/health'), { name: 'dashboard', removed: true })
+})
+
+test('lists is the second tab and meals stays last', () => {
+  assert.deepEqual(NAV.map((n) => n.name), [
+    'dashboard', 'lists', 'calendar', 'ceo', 'today', 'habits', 'goals', 'schedules',
+    'projects', 'quotes', 'affirmations', 'meals',
+  ])
 })
