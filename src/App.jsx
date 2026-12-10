@@ -10,8 +10,6 @@ import Calendar from './components/Calendar'
 import Habits from './components/Habits'
 import Goals from './components/Goals'
 import Schedules from './components/Schedules'
-import Recurring from './components/Recurring'
-import Renewables from './components/Renewables'
 import Projects from './components/Projects'
 import QuotesPage from './components/QuotesPage'
 import CeoOverview from './components/ceo/CeoOverview'
@@ -25,6 +23,7 @@ import { hasSupabase } from './lib/backend'
 import { useAuth, signOut } from './lib/auth'
 import { useMemberBoard, useDemoBoard } from './lib/boardData'
 import { detectLegacy, rowsFromLegacy, dismissLegacy, legacyDismissed } from './lib/migrate'
+import { viewFromPathname, pathForView, schedulesSectionUrl } from './lib/nav'
 
 // Local-only mode keeps the old optional passphrase screen. With Supabase,
 // real sign-in (magic link + allowlist + RLS) replaces it.
@@ -115,22 +114,17 @@ const MemberBoard = () => <FamilyBoard board={useMemberBoard()} />
 const DemoBoard = () => <FamilyBoard board={useDemoBoard()} />
 
 // Views with their own address, so a phone can bookmark /board.
-const PATHS = {
-  board: '/board', finance: '/finance', calendar: '/calendar', ceo: '/ceo',
-  habits: '/habits', goals: '/goals', schedules: '/schedules', recurring: '/recurring', renewables: '/renewables', projects: '/projects', quotes: '/quotes', affirmations: '/affirmations',
-}
-const PLAN_VIEWS = ['habits', 'goals', 'schedules', 'recurring', 'renewables', 'projects', 'quotes', 'affirmations']
-const pathFor = (v) => (v.name === 'bots' ? (v.slug ? `/bots/${encodeURIComponent(v.slug)}` : '/bots') : PATHS[v.name] || '/')
+// /recurring and /renewables are old bookmarks: rewrite them onto the
+// matching section of /schedules before the page paints.
 const viewFromPath = () => {
-  const path = window.location.pathname.replace(/\/+$/, '')
-  if (path === '/board') return { name: 'board' }
-  if (path === '/finance') return { name: 'finance' }
-  if (path === '/calendar') return { name: 'calendar' }
-  if (path === '/ceo') return { name: 'ceo' }
-  for (const v of PLAN_VIEWS) if (path === `/${v}`) return { name: v }
-  const m = path.match(/^\/bots(?:\/([^/]+))?$/)
-  if (m) return { name: 'bots', slug: m[1] ? decodeURIComponent(m[1]) : null }
-  return { name: 'dashboard' }
+  const view = viewFromPathname(window.location.pathname)
+  if (view.section) {
+    const next = schedulesSectionUrl(view.section)
+    if (`${window.location.pathname}${window.location.hash}` !== next) {
+      window.history.replaceState(null, '', next)
+    }
+  }
+  return view.slug !== undefined ? { name: view.name, slug: view.slug } : { name: view.name }
 }
 
 export default function App() {
@@ -153,9 +147,15 @@ function Main() {
   )
   const [view, setViewState] = useState(viewFromPath)
   const setView = (v) => {
-    const path = pathFor(v)
-    if (window.location.pathname !== path) window.history.pushState(null, '', path)
+    const path = pathForView(v)
+    const here = `${window.location.pathname}${window.location.hash}`
+    if (here !== path) window.history.pushState(null, '', path)
     setViewState(v)
+    if (v.name === 'schedules') {
+      window.scrollTo(0, 0)
+      // pushState does not fire hashchange, and the Schedules jump bar reads the hash.
+      window.dispatchEvent(new HashChangeEvent('hashchange'))
+    }
   }
   useEffect(() => {
     const onPop = () => setViewState(viewFromPath())
@@ -198,10 +198,6 @@ function Main() {
           onClick={() => setView({ name: 'goals' })}>Goals</button>
         <button className={view.name === 'schedules' ? 'on' : ''}
           onClick={() => setView({ name: 'schedules' })}>Schedules</button>
-        <button className={view.name === 'recurring' ? 'on' : ''}
-          onClick={() => setView({ name: 'recurring' })}>Recurring</button>
-        <button className={view.name === 'renewables' ? 'on' : ''}
-          onClick={() => setView({ name: 'renewables' })}>Renewables</button>
         <button className={view.name === 'projects' ? 'on' : ''}
           onClick={() => setView({ name: 'projects' })}>Projects &amp; Ideas</button>
         <button className={view.name === 'quotes' ? 'on' : ''}
@@ -269,8 +265,6 @@ function Main() {
           {view.name === 'habits' && <Habits />}
           {view.name === 'goals' && <Goals />}
           {view.name === 'schedules' && <Schedules />}
-          {view.name === 'recurring' && <Recurring />}
-          {view.name === 'renewables' && <Renewables />}
           {view.name === 'projects' && <Projects />}
           {view.name === 'quotes' && <QuotesPage kind="quotes" />}
           {view.name === 'affirmations' && <QuotesPage kind="affirmations" />}
