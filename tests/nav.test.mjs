@@ -36,16 +36,19 @@ test('schedules and the other tabs keep their own addresses', () => {
   assert.equal(pathForView({ name: 'dashboard' }), '/')
 })
 
-test('removed Family board, Finance and Bots addresses open the dashboard', () => {
+test('removed Family board, Finance, Bots and Today addresses open the dashboard', () => {
   assert.deepEqual(viewFromPathname('/board'), { name: 'dashboard', removed: true })
   assert.deepEqual(viewFromPathname('/finance/'), { name: 'dashboard', removed: true })
   assert.deepEqual(viewFromPathname('/bots'), { name: 'dashboard', removed: true })
   assert.deepEqual(viewFromPathname('/bots/health'), { name: 'dashboard', removed: true })
+  assert.deepEqual(viewFromPathname('/today'), { name: 'dashboard', removed: true })
+  assert.deepEqual(viewFromPathname('/today/'), { name: 'dashboard', removed: true })
+  assert.equal(NAV.some((item) => item.name === 'today' || item.label === 'Today'), false)
 })
 
 test('lists is the second tab and meals stays last', () => {
   assert.deepEqual(NAV.map((n) => n.name), [
-    'dashboard', 'lists', 'calendar', 'ceo', 'today', 'habits', 'goals', 'schedules',
+    'dashboard', 'lists', 'calendar', 'ceo', 'habits', 'goals', 'schedules',
     'projects', 'quotes', 'affirmations', 'meals',
   ])
 })

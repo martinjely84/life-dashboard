@@ -13,7 +13,6 @@ export const NAV = [
   { name: 'lists', label: 'Lists' },
   { name: 'calendar', label: 'Calendar' },
   { name: 'ceo', label: 'CEO' },
-  { name: 'today', label: 'Today' },
   { name: 'habits', label: 'Habits' },
   { name: 'goals', label: 'Goals' },
   { name: 'schedules', label: 'Schedules' },
@@ -23,8 +22,8 @@ export const NAV = [
   { name: 'meals', label: 'Meals' },
 ]
 
-// Old Family board, Finance and Bots addresses. They no longer have pages.
-export const REMOVED_PATH = /^\/(board|finance|bots)(\/.*)?$/
+// Old Family board, Finance, Bots and Today addresses. They no longer have pages.
+export const REMOVED_PATH = /^\/(board|finance|bots|today)(\/.*)?$/
 
 export const PLAN_VIEWS = ['habits', 'goals', 'schedules', 'projects', 'quotes', 'affirmations']
 

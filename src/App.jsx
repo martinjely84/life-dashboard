@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import Dashboard, { TvScreens } from './components/Dashboard'
 import DomainView from './components/DomainView'
 import Lists from './components/Lists'
-import Today from './components/Today'
 import MealPlanner from './components/MealPlanner'
 import Calendar from './components/Calendar'
 import Habits from './components/Habits'
@@ -107,8 +106,8 @@ function LegacyBanner({ legacy, onDone }) {
 }
 
 // Views with their own address, so a phone can bookmark /calendar and the rest.
-// /board, /finance and /bots no longer have pages. /recurring and /renewables
-// are old bookmarks: rewrite them onto the matching section of /schedules.
+// /board, /finance, /bots and /today no longer have pages. /recurring and
+// /renewables are old bookmarks: rewrite them onto the matching section of /schedules.
 const viewFromPath = () => {
   const view = viewFromPathname(window.location.pathname)
   if (view.removed || view.fallback) {
@@ -226,7 +225,6 @@ function Main() {
               onOpenMeals={() => setView({ name: 'meals' })}
             />
           )}
-          {view.name === 'today' && <Today />}
           {view.name === 'habits' && <Habits />}
           {view.name === 'goals' && <Goals />}
           {view.name === 'schedules' && <Schedules />}
