@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { viewFromPathname, pathForView, schedulesSectionUrl, SCHEDULE_SECTIONS } from '../src/lib/nav.js'
+import { NAV, viewFromPathname, pathForView, schedulesSectionUrl, SCHEDULE_SECTIONS } from '../src/lib/nav.js'
 
 test('recurring and renewables open the schedules page at that section', () => {
   assert.deepEqual(viewFromPathname('/recurring'), { name: 'schedules', section: 'recurring' })
@@ -8,6 +8,16 @@ test('recurring and renewables open the schedules page at that section', () => {
   assert.equal(schedulesSectionUrl('recurring'), '/schedules#recurring')
   assert.equal(schedulesSectionUrl('renewables'), '/schedules#renewables')
   assert.deepEqual(SCHEDULE_SECTIONS.map((s) => s.id), ['schedules', 'recurring', 'renewables'])
+})
+
+test('dashboard is the first tab and the signed-in home page', () => {
+  assert.equal(NAV[0].name, 'dashboard')
+  assert.equal(NAV[0].label, 'Dashboard')
+  assert.equal(NAV[1].name, 'calendar')
+  assert.deepEqual(viewFromPathname('/'), { name: 'dashboard' })
+  assert.deepEqual(viewFromPathname(''), { name: 'dashboard' })
+  assert.deepEqual(viewFromPathname('/not-a-page'), { name: 'dashboard', fallback: true })
+  assert.equal(pathForView({ name: 'dashboard' }), '/')
 })
 
 test('schedules and the other tabs keep their own addresses', () => {

@@ -2,9 +2,26 @@
 // their own tabs; those paths now open the matching section of Schedules.
 
 export const PATHS = {
+  dashboard: '/',
   calendar: '/calendar', ceo: '/ceo',
   habits: '/habits', goals: '/goals', schedules: '/schedules', projects: '/projects', quotes: '/quotes', affirmations: '/affirmations',
 }
+
+// Dashboard is the home tab. The rest keep their previous order.
+export const NAV = [
+  { name: 'dashboard', label: 'Dashboard' },
+  { name: 'calendar', label: 'Calendar' },
+  { name: 'ceo', label: 'CEO' },
+  { name: 'today', label: 'Today' },
+  { name: 'habits', label: 'Habits' },
+  { name: 'goals', label: 'Goals' },
+  { name: 'schedules', label: 'Schedules' },
+  { name: 'projects', label: 'Projects & Ideas' },
+  { name: 'quotes', label: 'Quotes' },
+  { name: 'affirmations', label: 'Affirmations' },
+  { name: 'lists', label: 'Lists' },
+  { name: 'meals', label: 'Meals' },
+]
 
 // Old Family board, Finance and Bots addresses. They no longer have pages.
 export const REMOVED_PATH = /^\/(board|finance|bots)(\/.*)?$/
@@ -30,13 +47,14 @@ export function normalizePath(pathname) {
 /** View for a pathname. Legacy schedule paths include `section` for the anchor. */
 export function viewFromPathname(pathname) {
   const path = normalizePath(pathname)
+  if (path === '/') return { name: 'dashboard' }
   if (REMOVED_PATH.test(path)) return { name: 'dashboard', removed: true }
   if (path === '/calendar') return { name: 'calendar' }
   if (path === '/ceo') return { name: 'ceo' }
   const section = LEGACY_SCHEDULE[path]
   if (section) return { name: 'schedules', section }
   for (const v of PLAN_VIEWS) if (path === `/${v}`) return { name: v }
-  return { name: 'dashboard' }
+  return { name: 'dashboard', fallback: true }
 }
 
 export function pathForView(v) {

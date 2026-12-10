@@ -19,7 +19,7 @@ import { useStore, init, isCloud, replaceAllWith } from './lib/store'
 import { hasSupabase } from './lib/backend'
 import { useAuth, signOut } from './lib/auth'
 import { detectLegacy, rowsFromLegacy, dismissLegacy, legacyDismissed } from './lib/migrate'
-import { viewFromPathname, pathForView, schedulesSectionUrl } from './lib/nav'
+import { NAV, viewFromPathname, pathForView, schedulesSectionUrl } from './lib/nav'
 
 // Local-only mode keeps the old optional passphrase screen. With Supabase,
 // real sign-in (magic link + allowlist + RLS) replaces it.
@@ -111,8 +111,9 @@ function LegacyBanner({ legacy, onDone }) {
 // are old bookmarks: rewrite them onto the matching section of /schedules.
 const viewFromPath = () => {
   const view = viewFromPathname(window.location.pathname)
-  if (view.removed) {
-    if (window.location.pathname !== '/') window.history.replaceState(null, '', '/')
+  if (view.removed || view.fallback) {
+    const here = `${window.location.pathname}${window.location.hash}`
+    if (here !== '/') window.history.replaceState(null, '', '/')
     return { name: 'dashboard' }
   }
   if (view.section) {
@@ -175,30 +176,10 @@ function Main() {
       <Header />
 
       <nav className="nav">
-        <button className={view.name === 'calendar' ? 'on' : ''}
-          onClick={() => setView({ name: 'calendar' })}>Calendar</button>
-        <button className={view.name === 'ceo' ? 'on' : ''}
-          onClick={() => setView({ name: 'ceo' })}>CEO</button>
-        <button className={view.name === 'dashboard' ? 'on' : ''}
-          onClick={() => setView({ name: 'dashboard' })}>Dashboard</button>
-        <button className={view.name === 'today' ? 'on' : ''}
-          onClick={() => setView({ name: 'today' })}>Today</button>
-        <button className={view.name === 'habits' ? 'on' : ''}
-          onClick={() => setView({ name: 'habits' })}>Habits</button>
-        <button className={view.name === 'goals' ? 'on' : ''}
-          onClick={() => setView({ name: 'goals' })}>Goals</button>
-        <button className={view.name === 'schedules' ? 'on' : ''}
-          onClick={() => setView({ name: 'schedules' })}>Schedules</button>
-        <button className={view.name === 'projects' ? 'on' : ''}
-          onClick={() => setView({ name: 'projects' })}>Projects &amp; Ideas</button>
-        <button className={view.name === 'quotes' ? 'on' : ''}
-          onClick={() => setView({ name: 'quotes' })}>Quotes</button>
-        <button className={view.name === 'affirmations' ? 'on' : ''}
-          onClick={() => setView({ name: 'affirmations' })}>Affirmations</button>
-        <button className={view.name === 'lists' ? 'on' : ''}
-          onClick={() => setView({ name: 'lists' })}>Lists</button>
-        <button className={view.name === 'meals' ? 'on' : ''}
-          onClick={() => setView({ name: 'meals' })}>Meals</button>
+        {NAV.map((item) => (
+          <button key={item.name} className={view.name === item.name ? 'on' : ''}
+            onClick={() => setView({ name: item.name })}>{item.label}</button>
+        ))}
         {view.name === 'domain' && <button className="on">{
           s.domains.find((d) => d.id === view.id)?.name || 'Domain'
         }</button>}
