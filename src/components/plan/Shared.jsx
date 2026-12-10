@@ -45,11 +45,11 @@ export function FormModal({ title, fields, initial = {}, submitLabel = 'Save', o
   )
 }
 
-export function PageHead({ title, sub, children }) {
+export function PageHead({ title, sub, children, headingId }) {
   return (
     <div className="pl-head">
       <div>
-        <h2>{title}</h2>
+        <h2 id={headingId}>{title}</h2>
         {sub && <p>{sub}</p>}
       </div>
       <div className="pl-head-r">{children}</div>

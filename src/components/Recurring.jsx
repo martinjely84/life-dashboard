@@ -3,9 +3,9 @@ import { usePlan, planWrite } from '../lib/plan'
 import { today, dueLevel, recurringCadence, daysLabel, fmtDate, CADENCE_LABEL } from '../lib/planModel'
 import { FormModal, PageHead, Status, run } from './plan/Shared'
 
-// Recurring tab: tasks that repeat on a cadence. "Mark done" stamps last done
-// and rolls next due forward. Routine rows mirror the box routines by name;
-// the routine itself still runs from its own schedule.
+// Recurring section of Schedules: tasks that repeat on a cadence. "Mark done"
+// stamps last done and rolls next due forward. Routine rows mirror the box
+// routines by name; the routine itself still runs from its own schedule.
 
 const STATUSES = ['active', 'paused', 'ended']
 const fields = () => [
@@ -58,8 +58,8 @@ export default function Recurring() {
   const doneBtn = (t) => go(() => planWrite('recurring_done', { id: t.id }))
 
   return (
-    <div className="pl-page">
-      <PageHead title="Recurring" sub="Tasks that repeat on a cadence. Mark one done and its next due date rolls forward.">
+    <section className="pl-page pl-section" id="recurring" aria-labelledby="recurring-heading">
+      <PageHead headingId="recurring-heading" title="Recurring" sub="Tasks that repeat on a cadence. Mark one done and its next due date rolls forward.">
         <button className="btn-g" onClick={() => setModal({ kind: 'add' })}>+ Add recurring task</button>
       </PageHead>
       {err && <div className="err">{err}</div>}
@@ -79,6 +79,6 @@ export default function Recurring() {
         onSubmit={(v) => save(v)} onClose={() => setModal(null)} />}
       {modal?.kind === 'edit' && <FormModal title="Edit recurring task" fields={fields()} initial={form(modal.t)}
         onSubmit={(v) => save(v, modal.t.id)} onClose={() => setModal(null)} />}
-    </div>
+    </section>
   )
 }

@@ -8,8 +8,6 @@ import Calendar from './components/Calendar'
 import Habits from './components/Habits'
 import Goals from './components/Goals'
 import Schedules from './components/Schedules'
-import Recurring from './components/Recurring'
-import Renewables from './components/Renewables'
 import Projects from './components/Projects'
 import QuotesPage from './components/QuotesPage'
 import CeoOverview from './components/ceo/CeoOverview'
@@ -21,6 +19,7 @@ import { useStore, init, isCloud, replaceAllWith } from './lib/store'
 import { hasSupabase } from './lib/backend'
 import { useAuth, signOut } from './lib/auth'
 import { detectLegacy, rowsFromLegacy, dismissLegacy, legacyDismissed } from './lib/migrate'
+import { NAV, viewFromPathname, pathForView, schedulesSectionUrl } from './lib/nav'
 
 // Local-only mode keeps the old optional passphrase screen. With Supabase,
 // real sign-in (magic link + allowlist + RLS) replaces it.
@@ -108,24 +107,22 @@ function LegacyBanner({ legacy, onDone }) {
 }
 
 // Views with their own address, so a phone can bookmark /calendar and the rest.
-const PATHS = {
-  calendar: '/calendar', ceo: '/ceo',
-  habits: '/habits', goals: '/goals', schedules: '/schedules', recurring: '/recurring', renewables: '/renewables', projects: '/projects', quotes: '/quotes', affirmations: '/affirmations',
-}
-const PLAN_VIEWS = ['habits', 'goals', 'schedules', 'recurring', 'renewables', 'projects', 'quotes', 'affirmations']
-// Old Family board, Finance and Bots addresses. They no longer have pages.
-const REMOVED_PATH = /^\/(board|finance|bots)(\/.*)?$/
-const pathFor = (v) => PATHS[v.name] || '/'
+// /board, /finance and /bots no longer have pages. /recurring and /renewables
+// are old bookmarks: rewrite them onto the matching section of /schedules.
 const viewFromPath = () => {
-  let path = window.location.pathname.replace(/\/+$/, '') || '/'
-  if (REMOVED_PATH.test(path)) {
-    path = '/'
-    if (window.location.pathname !== '/') window.history.replaceState(null, '', '/')
+  const view = viewFromPathname(window.location.pathname)
+  if (view.removed || view.fallback) {
+    const here = `${window.location.pathname}${window.location.hash}`
+    if (here !== '/') window.history.replaceState(null, '', '/')
+    return { name: 'dashboard' }
   }
-  if (path === '/calendar') return { name: 'calendar' }
-  if (path === '/ceo') return { name: 'ceo' }
-  for (const v of PLAN_VIEWS) if (path === `/${v}`) return { name: v }
-  return { name: 'dashboard' }
+  if (view.section) {
+    const next = schedulesSectionUrl(view.section)
+    if (`${window.location.pathname}${window.location.hash}` !== next) {
+      window.history.replaceState(null, '', next)
+    }
+  }
+  return { name: view.name }
 }
 
 export default function App() {
@@ -148,9 +145,15 @@ function Main() {
   )
   const [view, setViewState] = useState(viewFromPath)
   const setView = (v) => {
-    const path = pathFor(v)
-    if (window.location.pathname !== path) window.history.pushState(null, '', path)
+    const path = pathForView(v)
+    const here = `${window.location.pathname}${window.location.hash}`
+    if (here !== path) window.history.pushState(null, '', path)
     setViewState(v)
+    if (v.name === 'schedules') {
+      window.scrollTo(0, 0)
+      // pushState does not fire hashchange, and the Schedules jump bar reads the hash.
+      window.dispatchEvent(new HashChangeEvent('hashchange'))
+    }
   }
   useEffect(() => {
     const onPop = () => setViewState(viewFromPath())
@@ -173,34 +176,10 @@ function Main() {
       <Header />
 
       <nav className="nav">
-        <button className={view.name === 'calendar' ? 'on' : ''}
-          onClick={() => setView({ name: 'calendar' })}>Calendar</button>
-        <button className={view.name === 'ceo' ? 'on' : ''}
-          onClick={() => setView({ name: 'ceo' })}>CEO</button>
-        <button className={view.name === 'dashboard' ? 'on' : ''}
-          onClick={() => setView({ name: 'dashboard' })}>Dashboard</button>
-        <button className={view.name === 'today' ? 'on' : ''}
-          onClick={() => setView({ name: 'today' })}>Today</button>
-        <button className={view.name === 'habits' ? 'on' : ''}
-          onClick={() => setView({ name: 'habits' })}>Habits</button>
-        <button className={view.name === 'goals' ? 'on' : ''}
-          onClick={() => setView({ name: 'goals' })}>Goals</button>
-        <button className={view.name === 'schedules' ? 'on' : ''}
-          onClick={() => setView({ name: 'schedules' })}>Schedules</button>
-        <button className={view.name === 'recurring' ? 'on' : ''}
-          onClick={() => setView({ name: 'recurring' })}>Recurring</button>
-        <button className={view.name === 'renewables' ? 'on' : ''}
-          onClick={() => setView({ name: 'renewables' })}>Renewables</button>
-        <button className={view.name === 'projects' ? 'on' : ''}
-          onClick={() => setView({ name: 'projects' })}>Projects &amp; Ideas</button>
-        <button className={view.name === 'quotes' ? 'on' : ''}
-          onClick={() => setView({ name: 'quotes' })}>Quotes</button>
-        <button className={view.name === 'affirmations' ? 'on' : ''}
-          onClick={() => setView({ name: 'affirmations' })}>Affirmations</button>
-        <button className={view.name === 'lists' ? 'on' : ''}
-          onClick={() => setView({ name: 'lists' })}>Lists</button>
-        <button className={view.name === 'meals' ? 'on' : ''}
-          onClick={() => setView({ name: 'meals' })}>Meals</button>
+        {NAV.map((item) => (
+          <button key={item.name} className={view.name === item.name ? 'on' : ''}
+            onClick={() => setView({ name: item.name })}>{item.label}</button>
+        ))}
         {view.name === 'domain' && <button className="on">{
           s.domains.find((d) => d.id === view.id)?.name || 'Domain'
         }</button>}
@@ -251,8 +230,6 @@ function Main() {
           {view.name === 'habits' && <Habits />}
           {view.name === 'goals' && <Goals />}
           {view.name === 'schedules' && <Schedules />}
-          {view.name === 'recurring' && <Recurring />}
-          {view.name === 'renewables' && <Renewables />}
           {view.name === 'projects' && <Projects />}
           {view.name === 'quotes' && <QuotesPage kind="quotes" />}
           {view.name === 'affirmations' && <QuotesPage kind="affirmations" />}

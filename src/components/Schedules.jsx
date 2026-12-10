@@ -1,11 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { usePlan, planWrite } from '../lib/plan'
 import { scheduleWhen } from '../lib/planModel'
+import { SCHEDULE_SECTIONS } from '../lib/nav'
 import { FormModal, PageHead, Status, run } from './plan/Shared'
+import Recurring from './Recurring'
+import Renewables from './Renewables'
 
-// Schedules tab: the recurring rows that already live in the Calendar
-// (calendar_items with weekly / yearly repeats), plus status, location and
-// custom cadence text. Editing here edits the same record the Calendar shows.
+// Schedules tab: standing appointments, repeating tasks, and renewals on one
+// page. The first section is the recurring rows that already live in the
+// Calendar (calendar_items with weekly / yearly repeats). Editing here edits
+// the same record the Calendar shows.
 
 const STATUSES = ['active', 'paused', 'ended']
 const CATS = ['family', 'medical', 'dental', 'school', 'vehicle', 'document', 'travel', 'home', 'admin']
@@ -47,7 +51,12 @@ function Row({ s, onEdit, onStatus }) {
   )
 }
 
-export default function Schedules() {
+function hashSection() {
+  const id = window.location.hash.replace(/^#/, '')
+  return SCHEDULE_SECTIONS.some((s) => s.id === id) ? id : 'schedules'
+}
+
+function SchedulesSection() {
   const plan = usePlan()
   const [modal, setModal] = useState(null)
   const [err, setErr] = useState('')
@@ -63,8 +72,8 @@ export default function Schedules() {
   }
 
   return (
-    <div className="pl-page">
-      <PageHead title="Schedules" sub="Standing appointments and events that repeat. These are the recurring rows already on the Calendar.">
+    <section className="pl-page pl-section" id="schedules" aria-labelledby="schedules-heading">
+      <PageHead headingId="schedules-heading" title="Schedules" sub="Standing appointments and events that repeat. These are the recurring rows already on the Calendar.">
         <button className="btn-g" onClick={() => setModal({ kind: 'add' })}>+ Add schedule</button>
       </PageHead>
       {err && <div className="err">{err}</div>}
@@ -89,6 +98,37 @@ export default function Schedules() {
         onSubmit={(v) => save(v)} onClose={() => setModal(null)} />}
       {modal?.kind === 'edit' && <FormModal title="Edit schedule" fields={fields().filter((f) => f.key !== 'category')} initial={form(modal.s)}
         onSubmit={(v) => save(v, modal.s.id)} onClose={() => setModal(null)} />}
+    </section>
+  )
+}
+
+export default function Schedules() {
+  const [active, setActive] = useState(hashSection)
+
+  useEffect(() => {
+    const sync = () => setActive(hashSection())
+    window.addEventListener('hashchange', sync)
+    return () => window.removeEventListener('hashchange', sync)
+  }, [])
+
+  useLayoutEffect(() => {
+    const id = window.location.hash.replace(/^#/, '')
+    if (!SCHEDULE_SECTIONS.some((s) => s.id === id)) return
+    document.getElementById(id)?.scrollIntoView({ block: 'start' })
+  }, [])
+
+  return (
+    <div className="pl-combined">
+      <nav className="pl-jump" aria-label="On this page">
+        {SCHEDULE_SECTIONS.map((s) => (
+          <a key={s.id} href={`#${s.id}`} className={active === s.id ? 'on' : ''}
+            aria-current={active === s.id ? 'location' : undefined}
+            onClick={() => setActive(s.id)}>{s.label}</a>
+        ))}
+      </nav>
+      <SchedulesSection />
+      <Recurring />
+      <Renewables />
     </div>
   )
 }

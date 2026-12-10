@@ -1,5 +1,27 @@
-/* Habits · Goals · Schedules · Recurring · Renewables (light theme) */
+/* Habits · Goals · Schedules (standing, recurring, renewables) (light theme) */
 .pl-page { display:flex; flex-direction:column; gap:1rem }
+
+/* Schedules page: one tab, three sections, a sticky jump bar */
+.pl-combined { display:flex; flex-direction:column; gap:1.5rem }
+/* The last section is at least a screen tall, so a short list can still scroll up to the jump bar. */
+.pl-combined > .pl-section:last-child { min-height:calc(100vh - 3.25rem) }
+.pl-jump {
+  position:sticky; top:0; z-index:4; display:flex; flex-wrap:wrap; gap:0 4px;
+  background:var(--bg); border-bottom:1px solid var(--bdr); margin:0;
+}
+.pl-jump a {
+  font-family:var(--fm); font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+  text-decoration:none; color:var(--mut); background:none; border:none;
+  border-bottom:2px solid transparent; padding:8px 14px; white-space:nowrap;
+}
+.pl-jump a:hover { color:var(--txt) }
+.pl-jump a.on { color:var(--acc); border-bottom-color:var(--acc) }
+.pl-jump a:focus-visible { outline:2px solid var(--acc); outline-offset:2px }
+.pl-section { scroll-margin-top:3.25rem }
+.pl-combined > .pl-section + .pl-section { border-top:1px solid var(--bdr); padding-top:1.35rem }
+@media (max-width:640px) {
+  .pl-jump a { padding:10px 12px; letter-spacing:.04em }
+}
 .pl-head { display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; flex-wrap:wrap }
 .pl-head h2 { font-family:var(--fd); font-weight:400; font-size:1.7rem; line-height:1.1 }
 .pl-head p { font-size:13px; color:var(--mut); margin-top:4px; max-width:60ch }

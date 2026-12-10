@@ -3,9 +3,10 @@ import { usePlan, planWrite } from '../lib/plan'
 import { today, renewalState, sortRenewables, daysLabel, fmtDate, RENEW_WINDOW_DAYS } from '../lib/planModel'
 import { FormModal, PageHead, Status, run } from './plan/Shared'
 
-// Renewables tab: things that expire. Passports and registrations come from
-// the Calendar's expiry rows; subscriptions, course access and similar live in
-// `renewables`. Soonest first; highlighted within 60 days or when overdue.
+// Renewables section of Schedules: things that expire. Passports and
+// registrations come from the Calendar's expiry rows; subscriptions, course
+// access and similar live in `renewables`. Soonest first; highlighted within
+// 60 days or when overdue.
 
 const STATUSES = [['ok', 'OK'], ['due_soon', 'Due soon'], ['renewing', 'Renewing'], ['renewed', 'Renewed'], ['lapsed', 'Lapsed']]
 const CATS = ['document', 'registration', 'insurance', 'subscription', 'software', 'license', 'vehicle', 'other']
@@ -64,8 +65,8 @@ export default function Renewables() {
   }
 
   return (
-    <div className="pl-page">
-      <PageHead title="Renewables" sub={`Things that expire or need renewing, soonest first. Highlighted within ${RENEW_WINDOW_DAYS} days or when overdue.`}>
+    <section className="pl-page pl-section" id="renewables" aria-labelledby="renewables-heading">
+      <PageHead headingId="renewables-heading" title="Renewables" sub={`Things that expire or need renewing, soonest first. Highlighted within ${RENEW_WINDOW_DAYS} days or when overdue.`}>
         {attention > 0 && <span className="pbadge warn">{attention} need attention</span>}
         <button className="btn-g" onClick={() => setModal({ kind: 'add' })}>+ Add renewable</button>
       </PageHead>
@@ -89,6 +90,6 @@ export default function Renewables() {
         onSubmit={(v) => save(v)} onClose={() => setModal(null)} />}
       {modal?.kind === 'edit' && <FormModal title={`Edit · ${modal.r.item}`} fields={fields(modal.r.origin === 'calendar')} initial={form(modal.r)}
         onSubmit={(v) => save(v, modal.r)} onClose={() => setModal(null)} />}
-    </div>
+    </section>
   )
 }
