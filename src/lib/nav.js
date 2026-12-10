@@ -7,9 +7,10 @@ export const PATHS = {
   habits: '/habits', goals: '/goals', schedules: '/schedules', projects: '/projects', quotes: '/quotes', affirmations: '/affirmations',
 }
 
-// Dashboard is the home tab. The rest keep their previous order.
+// Dashboard is the home tab and Lists is second. The rest keep their previous order.
 export const NAV = [
   { name: 'dashboard', label: 'Dashboard' },
+  { name: 'lists', label: 'Lists' },
   { name: 'calendar', label: 'Calendar' },
   { name: 'ceo', label: 'CEO' },
   { name: 'today', label: 'Today' },
@@ -19,7 +20,6 @@ export const NAV = [
   { name: 'projects', label: 'Projects & Ideas' },
   { name: 'quotes', label: 'Quotes' },
   { name: 'affirmations', label: 'Affirmations' },
-  { name: 'lists', label: 'Lists' },
   { name: 'meals', label: 'Meals' },
 ]
 
