@@ -1,6 +1,6 @@
-// Bots tab data. With Supabase, signed-in members read the `bots` and
+// CEO roster data. With Supabase, signed-in members read the `bots` and
 // `bot_updates` tables the box Command Centre fills (migration 04). Without
-// it, the tab shows a synthetic sample so the layout can be reviewed.
+// it, the CEO page shows a synthetic sample so the layout can be reviewed.
 // Read-only: nothing here writes.
 
 import { useCallback, useEffect, useState } from 'react'

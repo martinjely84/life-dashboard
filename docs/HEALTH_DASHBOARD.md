@@ -1,4 +1,6 @@
-# Health Bot deep dive (`/bots/health-bot`)
+# Health Bot deep dive
+
+The `/bots/health-bot` page has been removed. The table and `/api/dash?board=health-bot` are unchanged.
 
 Two panels: **Heart valve history** (timeline) and **Current ear issue** (summary).
 

@@ -1,10 +1,8 @@
 import '../../dashboards.css'
 import { useMemo, useState } from 'react'
 import { useBots, groupByLane, STATUS } from '../../lib/bots'
-import { ceoMetrics, ctStamp, ago, needsMartin, lastSeen } from '../../lib/ceoModel'
-import { hasDeepDive } from '../deepdive/registry'
+import { ceoMetrics, ctStamp, ago, needsMartin, lastSeen, splitCheckins } from '../../lib/ceoModel'
 import { useBoard } from '../../lib/dash'
-import { splitCheckins } from '../../lib/ceoModel'
 
 // Tier 1: one card per bot from the `bots` table (mirrored from the box
 // Command Centre), with a key-metrics strip on top. Read-only.
@@ -19,10 +17,9 @@ const FILTERS = [
   { id: 'martin', label: 'Waiting on Martin' },
   { id: 'attention', label: 'Watch / halted / paused' },
   { id: 'quiet', label: 'Quiet 7+ days' },
-  { id: 'dash', label: 'Has a dashboard' },
 ]
 
-export default function CeoOverview({ onOpenBot }) {
+export default function CeoOverview() {
   const st = useBots()
   const [filter, setFilter] = useState('all')
   const career = useBoard('career')
@@ -37,7 +34,6 @@ export default function CeoOverview({ onOpenBot }) {
     if (filter === 'martin') return (b.open_items || []).some(needsMartin)
     if (filter === 'attention') return ['watch', 'halted', 'paused'].includes(b.status)
     if (filter === 'quiet') return m.quietIds.has(b.id)
-    if (filter === 'dash') return hasDeepDive(b.id)
     return true
   }
   const shown = bots.filter(keep)
@@ -65,8 +61,7 @@ export default function CeoOverview({ onOpenBot }) {
 
       {dueCareer > 0 && (
         <div className="ceo-banner">
-          <span>Career has {dueCareer} check-in question{dueCareer === 1 ? '' : 's'} due for Martin.</span>
-          <button className="btn-s" onClick={() => onOpenBot('career')}>Answer on the Career dashboard ›</button>
+          <span>Career has {dueCareer} check-in question{dueCareer === 1 ? '' : 's'} due.</span>
         </div>
       )}
 
@@ -76,7 +71,7 @@ export default function CeoOverview({ onOpenBot }) {
           <ul>
             {m.martin.slice(0, 8).map((x, k) => (
               <li key={k}>
-                <button className="ceo-botlink" onClick={() => onOpenBot(x.bot.id)}>{x.bot.name}</button>
+                <span className="ceo-botname">{x.bot.name}</span>
                 <span>{x.text}</span>
               </li>
             ))}
@@ -95,7 +90,7 @@ export default function CeoOverview({ onOpenBot }) {
         <section key={lane} className="bt-lane">
           <div className="sl">{lane} <span className="bt-count">{list.length}</span></div>
           <div className="bt-grid">
-            {list.map((b) => <BotCard key={b.id} bot={b} seen={lastSeen(b, st.updates)} quiet={m.quietIds.has(b.id)} onOpen={() => onOpenBot(b.id)} />)}
+            {list.map((b) => <BotCard key={b.id} bot={b} seen={lastSeen(b, st.updates)} quiet={m.quietIds.has(b.id)} />)}
           </div>
         </section>
       ))}
@@ -114,12 +109,12 @@ function Metric({ n, label, sub, tone = '' }) {
   )
 }
 
-function BotCard({ bot, seen, quiet, onOpen }) {
+function BotCard({ bot, seen, quiet }) {
   const items = Array.isArray(bot.open_items) ? bot.open_items : []
   const top = items[0]
   const mine = items.filter(needsMartin).length
   return (
-    <button className={`bt-card ceo-card st-${bot.status}`} onClick={onOpen}>
+    <article className={`bt-card ceo-card st-${bot.status}`}>
       <div className="bt-top"><strong>{bot.name}</strong><Pill status={bot.status} /></div>
       <div className="bt-role">{bot.role || 'Role not written down yet'}</div>
       <div className="ceo-last">
@@ -131,7 +126,6 @@ function BotCard({ bot, seen, quiet, onOpen }) {
         <span className="ceo-lbl">Open items <b>{bot.open_count || 0}</b>{mine ? <em> · {mine} on Martin</em> : null}</span>
         {top ? <span className="ceo-top">{top}</span> : <span className="ceo-none">Nothing open</span>}
       </div>
-      {hasDeepDive(bot.id) && <span className="ceo-dash">Dashboard ›</span>}
-    </button>
+    </article>
   )
 }

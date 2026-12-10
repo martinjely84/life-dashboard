@@ -1,12 +1,11 @@
 # Martin's Life Dashboard
 
-> **Family board:** `/board` (phone + laptop) and `/tv` (the bedroom TV) show the
-> family's week, to-dos, goals and big actions. The phone, laptop and `/board`
-> use a light palette; `/tv` stays dark. **Finance** is a rolling household
-> summary pushed by the Family Finance bot. Sign-in is a magic link
-> with an email allowlist; TVs use revocable read-only links. To set it up,
-> see [MIGRATION_NOTES.md](MIGRATION_NOTES.md). To push the box's to-dos
-> and calendar, or a finance digest, see [docs/BOX_SYNC.md](docs/BOX_SYNC.md).
+> **Bedroom TV:** `/tv` is the dark wall board (the week's events, to-dos, goals
+> and big actions). Phone and laptop use the light command centre. Sign-in is a
+> magic link with an email allowlist; TVs use revocable read-only links made
+> on **Dashboard → TV screens**. To set it up, see
+> [MIGRATION_NOTES.md](MIGRATION_NOTES.md). To push the box's to-dos and
+> calendar, or a finance digest, see [docs/BOX_SYNC.md](docs/BOX_SYNC.md).
 >
 > ![TV view (sample data)](docs/screenshots/tv.png)
 
@@ -89,7 +88,7 @@ With Supabase configured, the app asks for an email and sends a magic link
 (Supabase Auth). Only accounts that already exist can sign in, and the
 database only shows data to confirmed emails listed in `app_members`
 (row-level security on every table). The publishable key in the bundle can
-do nothing else. TVs get a read-only link instead (Family board → TV
+do nothing else. TVs get a read-only link instead (Dashboard → TV
 screens). Details are in [MIGRATION_NOTES.md](MIGRATION_NOTES.md).
 
 `VITE_APP_PASSPHRASE` still puts a passphrase screen in front of the
@@ -160,9 +159,8 @@ src/
     FamilyTree.jsx  the people tree
     PersonPanel.jsx per-person goals and chats
     MealPlanner.jsx Meals tab: renders meals.js; grocery ticks in localStorage
-    board/          the family board: FamilyBoard (/board), TvBoard + TvPage (/tv),
-                    ReviewPanel (weekly review remote), DeviceLinks (TV links)
-    Finance.jsx     rolling Finance tab (month, 30-day, trend, bills, notes)
+    board/          bedroom TV: TvBoard + TvPage (/tv), DeviceLinks (TV links,
+                    shown on Dashboard → TV screens)
   lib/tz.js         America/Chicago dates; all-day events stay dates
   lib/board.js      shared board logic (members, week, clashes, goals, actions)
   lib/boardData.js  member / TV-device / demo data sources
