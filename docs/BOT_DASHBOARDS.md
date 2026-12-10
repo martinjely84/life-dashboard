@@ -1,22 +1,19 @@
-# Bot dashboards (two tiers)
+# Bot dashboards
+
+The **Bots** tab and `/bots/<slug>` deep-dive pages have been removed. The CEO
+tab still shows one card per bot. Tables and `/api/dash` are unchanged.
 
 ## Tier 1: `/ceo`
 One card per bot from `bots` (+ `bot_updates`), read through the gated `/api/db`.
 Order: header → key-metrics strip (bots · active/idle · watch/halted · quiet 7+ days ·
 open items · waiting on Martin · updates in 24 h) → career check-ins due banner →
 "Waiting on Martin" list → filters → cards grouped by lane (role, status, last update
-in CT, open count + top item, "Dashboard ›" badge when a deep dive exists).
+in CT, open count + top item). Cards are not links.
 "Waiting on Martin" counts the synced open items (first 12 per bot) that name Martin
 or are addressed to "you".
 
-## Tier 2: `/bots/<slug>`
-`src/components/deepdive/registry.js` maps a slug to a lazy module and its data-source
-status. `DeepDive.jsx` renders the frame (title, source chips, module) above the
-standard roster panels ("Desk status"). Bots without an entry keep the standard page.
-To add one: write `XDashboard.jsx`, add an entry to `DEEP_DIVES`, and if it needs
-data, add a board to `dash_read()` and `api/dash.js`.
-
 ## Data path
+The CEO career banner still reads `/api/dash`. There is no `/bots/<slug>` page.
 Browser → `/api/dash` (needs the `cc_gate` cookie) → `dash_read(p_key, board)` /
 `dash_checkin_answer(p_key, id, answer)` (security definer, `gate_key_ok()`).
 Tables (migration 07) have RLS on, family-only select for authenticated, no anon grants.

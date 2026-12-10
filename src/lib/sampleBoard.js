@@ -1,4 +1,4 @@
-// A made-up family for the demo board: what /board and /tv show when no
+// A made-up family for the demo board: what /tv shows when no
 // Supabase is configured, and what the screenshots in the docs use. Dates
 // are relative to today (America/Chicago) so the demo always looks live.
 // Never put real people or events in here — this repository is public.

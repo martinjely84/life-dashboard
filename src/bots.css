@@ -46,9 +46,3 @@
 .bt-k { font-family:var(--fm); font-size:10px; text-transform:uppercase; color:var(--mut); margin-left:4px }
 .bt-feed p { font-size:12.5px !important }
 .bt-feed em { font-size:11px; color:var(--dim); font-style:normal }
-/* Life Domain cards: bots that cover the domain */
-.dc-bots { display:flex; flex-wrap:wrap; gap:4px; padding:.5rem 1.2rem .9rem; border-top:1px solid var(--bdr); margin-top:.6rem; align-items:center }
-.dc-bots-l { font-family:var(--fm); font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--dim); margin-right:2px }
-.dc-bot-chip { font-size:11px; background:var(--acc-soft); color:var(--acc); border:1px solid #c3d3e3; border-radius:20px; padding:2px 8px; cursor:pointer }
-.dc-bot-chip:hover { border-color:var(--acc) }
-.dc-bot-none { font-size:11px; color:var(--dim); font-style:italic }

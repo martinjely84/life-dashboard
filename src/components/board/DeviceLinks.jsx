@@ -2,11 +2,11 @@ import { useCallback, useEffect, useState } from 'react'
 import { db as supabase } from '../../lib/gateClient'
 import { fmtDate, fmtTime } from '../../lib/tz'
 
-// TV screens: read-only links for TVs and other shared screens (Fire TV
-// Silk, a smart-TV browser…) so they can show the board without anyone
-// typing a password on a remote. Each link carries a long random token in
-// the URL fragment; only its hash is stored. Revoke a link and that screen
-// stops updating within a minute.
+// TV screens (Dashboard → TV screens): read-only links for TVs and other
+// shared screens (Fire TV Silk, a smart-TV browser…) so they can show the
+// board without anyone typing a password on a remote. Each link carries a
+// long random token in the URL fragment; only its hash is stored. Revoke a
+// link and that screen stops updating within a minute.
 
 const when = (iso) => (iso ? `${fmtDate(iso, { day: 'numeric', month: 'short' })} ${fmtTime(iso)}` : 'never')
 

@@ -6,7 +6,7 @@ import { useAuth } from '../../lib/auth'
 import { useMemberBoard, useDeviceBoard, useDemoBoard, deviceToken, forgetDeviceToken } from '../../lib/boardData'
 
 // /tv — what a TV browser opens. Three ways in:
-//   /tv#k=<token>   a device link made under Family board → TV screens.
+//   /tv#k=<token>   a device link made under Dashboard → TV screens.
 //                   Read-only, no account. The token sits in the URL
 //                   fragment, which browsers never send to a server.
 //   signed in       a family member's own browser (e.g. laptop on HDMI).
@@ -45,7 +45,7 @@ function DeviceTv({ token, review }) {
   if (board.status === 'revoked') {
     return (
       <Message title="This screen's link no longer works">
-        It was revoked, or mistyped. Make a new one on your phone: Family board → TV screens → New screen link,
+        It was revoked, or mistyped. Make a new one on your phone or laptop: Dashboard → TV screens → New screen link,
         then open it on this TV.
         <button className="tv-btn" onClick={() => { forgetDeviceToken(); window.location.replace('/tv') }}>Forget this link</button>
       </Message>
@@ -91,7 +91,7 @@ export default function TvPage() {
   if (auth.status === 'loading' || auth.status === 'checking') return <Message title="Loading…" />
   return (
     <Message title="This screen isn't linked yet">
-      On your phone or laptop, open the family board, go to TV screens and make a new screen link.
+      On your phone or laptop, open Dashboard, go to TV screens and make a new screen link.
       Then open that link in this TV's browser and bookmark it.
     </Message>
   )

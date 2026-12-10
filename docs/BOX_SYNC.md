@@ -21,7 +21,7 @@ family board online shows what the box knows. Run it on the box.
 | `calendar_sources` | `calendar_sources` | Name and feed status. **Not the ICS URL.** Error text has URLs redacted. |
 | `calendar_events` | `calendar_events` | Upsert by id. Gone from the box → `archived_at`. Descriptions and raw ICS aren't copied. |
 
-| `bots`, `bot_updates` | `bots`, `bot_updates` (migration 04) | `--only bots`. Upsert by id; the roster and the newest 40 feed lines per bot. A bot gone from the box gets `archived_at`. Read-only on the site (**Bots** tab, `/bots`, `/bots/<slug>`, and bot chips on the Life Domain cards). |
+| `bots`, `bot_updates` | `bots`, `bot_updates` (migration 04) | `--only bots`. Upsert by id; the roster and the newest 40 feed lines per bot. A bot gone from the box gets `archived_at`. Read-only on the site (CEO tab). |
 
 **All-day events:** any event whose start is a bare date (`2026-11-20`)
 becomes an all-day event with `start_date`/`end_date`, even if the box
@@ -120,7 +120,7 @@ journalctl --user -u family-board-sync -n 20
 
 `scripts/sync-finance/push.mjs` is separate from the box sync. The Family
 Finance bot calls it whenever it has a new rolling summary. The web app
-only reads the result (Finance tab, and Family board → Finance).
+only reads the result into the finance tables. The Finance tab is no longer in the app; the tables and this push are unchanged.
 
 - **Service-role key only.** Same env file as the box sync
   (`~/.config/family-board/supabase.env`: `SUPABASE_URL` and
@@ -169,8 +169,8 @@ node scripts/sync-finance/push.mjs --file /path/to/digest.json
 
 Or pipe the JSON: `node scripts/sync-finance/push.mjs < digest.json`.
 
-The bot should send its own digest, not the sample. Open the Finance tab
-(or wait a moment — the tab listens for changes) to see the update.
+The bot should send its own digest, not the sample. The app no longer shows
+a Finance tab; confirm the rows in Supabase if you need to see the update.
 
 Suggested schedule: whenever the bot finishes a refresh, or hourly. The
 push is idempotent.
@@ -194,10 +194,10 @@ push is idempotent.
 - Tests: `npm test` covers the mapping and merge (`tests/sync-map.test.mjs`).
 
 
-## Bots tab (roster mirror)
+## Bots roster (CEO tab)
 
-The **Bots** tab shows every bot on the desk, grouped by life area, one page per
-bot. It is **members-only**: the data lives in Supabase (migration
+The **CEO** tab shows every bot on the desk, grouped by life area. It is
+**members-only**: the data lives in Supabase (migration
 `20261208_04_bots.sql`, RLS like Finance), never in the repo or in a public file.
 
 ```bash
